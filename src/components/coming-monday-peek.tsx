@@ -31,6 +31,9 @@ export function ComingMondayPeek() {
             <span className="pack-peek-name">{s.name}</span>
           </li>
         ))}
+        <li className="pack-peek-more">
+          <span className="pack-peek-name pack-peek-more-text">plus more 🧡</span>
+        </li>
       </ul>
     </div>
   );
