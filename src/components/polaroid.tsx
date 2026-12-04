@@ -1,9 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { stickerLabelForEntry } from "@/lib/memoir/categories";
 import { formatHappenedOn } from "@/lib/memoir/dates";
+import { previewNowMs } from "@/lib/memoir/preview-clock";
+import { useMemoir } from "@/lib/memoir/store";
 import { useViewCategories, useViewMode } from "@/lib/memoir/use-view";
 import type { MemoirEntry } from "@/lib/memoir/types";
 import { cn, hashSeed, tiltFor } from "@/lib/utils";
+import { FilteredPhoto } from "@/components/filtered-photo";
 import { KindMark } from "@/components/kind-mark";
 import { StatusMover } from "@/components/status-mover";
 import { todoProgress } from "@/components/todo-list";
@@ -31,6 +34,7 @@ function scrapSizeClass(entry: MemoirEntry) {
 export function Polaroid({ entry, className }: PolaroidProps) {
   const look = useViewMode();
   const categories = useViewCategories();
+  const unlocked = useMemoir((s) => s.unlocked);
   const stickerLabel = stickerLabelForEntry(entry, categories);
   const tilt = tiltFor(entry.id);
   const seed = hashSeed(entry.id);
@@ -97,7 +101,13 @@ export function Polaroid({ entry, className }: PolaroidProps) {
       )}
       {entry.photo ? (
         <span className="drawn-frame mb-3 block overflow-hidden">
-          <img src={entry.photo} alt="" className="aspect-[4/3] w-full object-cover" />
+          <FilteredPhoto
+            src={entry.photo}
+            filterId={entry.photoFilter}
+            unlocked={unlocked}
+            now={previewNowMs()}
+            imgClassName="aspect-[4/3] w-full object-cover"
+          />
         </span>
       ) : (
         <KindMark kind={entry.kind} label={stickerLabel} className="mb-3" />

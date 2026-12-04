@@ -2,7 +2,10 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { FilteredPhoto } from "@/components/filtered-photo";
 import { KeepForm } from "@/components/keep-form";
+import { PhotoFilterPicker } from "@/components/photo-filter-picker";
+import { ShareScrapButton } from "@/components/share-scrap-button";
 import { StatusMover } from "@/components/status-mover";
 import { KindMark } from "@/components/kind-mark";
 import { TodoChecklist } from "@/components/todo-list";
@@ -19,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { formatHappenedOn } from "@/lib/memoir/dates";
+import { previewNowMs } from "@/lib/memoir/preview-clock";
 import { MODE_META } from "@/lib/memoir/jackets";
 import { useIsPeeking, usePeekSession } from "@/lib/memoir/peek-session";
 import { useMemoir } from "@/lib/memoir/store";
@@ -45,6 +49,8 @@ function KeptPage() {
   const peekCategories = usePeekSession((s) => s.categories);
   const categories = peeking ? peekCategories : ownCategories;
   const updateEntry = useMemoir((s) => s.updateEntry);
+  const setEntryPhotoFilter = useMemoir((s) => s.setEntryPhotoFilter);
+  const unlocked = useMemoir((s) => s.unlocked);
   const removeEntry = useMemoir((s) => s.removeEntry);
   const toggleTodo = useMemoir((s) => s.toggleTodo);
   const [changing, setChanging] = useState(false);
@@ -110,7 +116,13 @@ function KeptPage() {
         <span className={jacket === "corkboard" ? "pin" : "washi"} aria-hidden="true" />
         {entry.photo ? (
           <span className="drawn-frame mb-3 block overflow-hidden">
-            <img src={entry.photo} alt="" className="aspect-[4/3] w-full object-cover" />
+            <FilteredPhoto
+              src={entry.photo}
+              filterId={entry.photoFilter}
+              unlocked={unlocked}
+              now={previewNowMs()}
+              imgClassName="aspect-[4/3] w-full object-cover"
+            />
           </span>
         ) : (
           <KindMark kind={entry.kind} label={stickerLabel} size="lg" className="mb-4" />
@@ -123,6 +135,16 @@ function KeptPage() {
           size="detail"
           className="mt-4"
         />
+        {entry.photo && !peeking ? (
+          <PhotoFilterPicker
+            photo={entry.photo}
+            value={entry.photoFilter}
+            unlocked={unlocked}
+            now={previewNowMs()}
+            onChange={(id) => setEntryPhotoFilter(entry.id, id)}
+            className="mt-4"
+          />
+        ) : null}
       </article>
 
       <div className="cork-sheet min-w-0">
@@ -149,6 +171,7 @@ function KeptPage() {
 
         {!peeking ? (
           <div className="mt-8 flex flex-wrap items-center gap-3">
+            <ShareScrapButton entry={entry} unlocked={unlocked} />
             <Button type="button" variant="tape" onClick={() => setChanging(true)}>
               Change
             </Button>

@@ -1,3 +1,5 @@
+import { FilteredPhoto } from "@/components/filtered-photo";
+import { PhotoFilterPicker } from "@/components/photo-filter-picker";
 import { PrivacyNote } from "@/components/privacy-note";
 import { useRef, useState, type FormEvent, useEffect, useMemo } from "react";
 import { Camera, Lock, Plus, X } from "lucide-react";
@@ -18,6 +20,7 @@ import {
 } from "@/lib/memoir/categories";
 import { MODE_META } from "@/lib/memoir/jackets";
 import { compressPhoto } from "@/lib/memoir/photos";
+import { previewNowMs } from "@/lib/memoir/preview-clock";
 import { useMemoir } from "@/lib/memoir/store";
 import { useShelfCategories } from "@/lib/memoir/use-shelf";
 import {
@@ -84,6 +87,7 @@ export function KeepForm({ initial, onKeep, onCancel }: KeepFormProps) {
   const [happenedOn, setHappenedOn] = useState(initial?.happenedOn ?? "");
   const [wouldBuyAgain, setWouldBuyAgain] = useState(Boolean(initial?.wouldBuyAgain));
   const [photo, setPhoto] = useState<string | undefined>(initial?.photo);
+  const [photoFilter, setPhotoFilter] = useState<string | undefined>(initial?.photoFilter);
   const [busy, setBusy] = useState(false);
   const [todos, setTodos] = useState<TodoItem[]>(initial?.todos ?? []);
   const [checklist, setChecklist] = useState(Boolean(initial?.todos?.length));
@@ -163,6 +167,7 @@ export function KeepForm({ initial, onKeep, onCancel }: KeepFormProps) {
       happenedOn: dateValue || undefined,
       wouldBuyAgain: sel.kind === "thing" ? wouldBuyAgain : undefined,
       photo,
+      photoFilter: photo ? photoFilter : undefined,
       category: bucket,
       todos: checklist ? todos.filter((t) => t.text.trim()) : undefined,
     });
@@ -272,7 +277,13 @@ export function KeepForm({ initial, onKeep, onCancel }: KeepFormProps) {
       >
         <span className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md bg-paper-deep/60">
           {photo ? (
-            <img src={photo} alt="" className="size-full object-cover" />
+            <FilteredPhoto
+              src={photo}
+              filterId={photoFilter}
+              unlocked={unlocked}
+              now={previewNowMs()}
+              imgClassName="size-full object-cover"
+            />
           ) : (
             <span className="flex flex-col items-center gap-2 text-muted">
               <Camera className="size-5" strokeWidth={2.25} />
@@ -289,14 +300,26 @@ export function KeepForm({ initial, onKeep, onCancel }: KeepFormProps) {
         onChange={(e) => void onPickPhoto(e.target.files?.[0])}
       />
       {photo ? (
-        <button
-          type="button"
-          onClick={() => setPhoto(undefined)}
-          className="mx-auto -mt-4 flex items-center gap-1 text-sm text-muted hover:text-ink"
-        >
-          <X className="size-3.5" strokeWidth={2.25} />
-          without a photo
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setPhoto(undefined);
+              setPhotoFilter(undefined);
+            }}
+            className="mx-auto -mt-4 flex items-center gap-1 text-sm text-muted hover:text-ink"
+          >
+            <X className="size-3.5" strokeWidth={2.25} />
+            without a photo
+          </button>
+          <PhotoFilterPicker
+            photo={photo}
+            value={photoFilter}
+            unlocked={unlocked}
+            now={previewNowMs()}
+            onChange={setPhotoFilter}
+          />
+        </>
       ) : null}
 
       <label htmlFor="title" className="flex flex-col gap-1">

@@ -135,6 +135,8 @@ export type MemoirEntry = {
   note: string;
   wouldBuyAgain?: boolean;
   photo?: string;
+  /** Pack photo filter id. The photo itself stays the original, unfiltered. */
+  photoFilter?: string;
   happenedOn?: string;
   /** Shelf category id (starter / preset / custom). Falls back to kind→bucket. */
   category?: string;
@@ -158,6 +160,8 @@ export type MemoirDraft = {
   note: string;
   wouldBuyAgain?: boolean;
   photo?: string;
+  /** Pack photo filter id. The photo itself stays the original, unfiltered. */
+  photoFilter?: string;
   happenedOn?: string;
   status?: EntryStatus;
   category?: string;

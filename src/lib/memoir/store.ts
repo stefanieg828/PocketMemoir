@@ -55,6 +55,8 @@ import type {
   ModeId,
   RisoPrefs,
 } from "./types";
+import { isPhotoFilterIdUsable, normalizePhotoFilterId } from "./photo-filters";
+import { previewNowMs } from "./preview-clock";
 import {
   bucketForKind,
   clipHow,
@@ -270,6 +272,8 @@ type MemoirState = {
   clearStorageFull: () => void;
   addEntry: (draft: MemoirDraft) => MemoirEntry;
   updateEntry: (id: string, draft: MemoirDraft) => void;
+  /** Apply or clear a pack photo filter. The original photo is kept. */
+  setEntryPhotoFilter: (id: string, filterId: string | undefined) => void;
   setEntryStatus: (id: string, status: EntryStatus) => void;
   removeEntry: (id: string) => void;
   /** Check / uncheck one to-do line right on the scrap (no edit form). */
@@ -367,6 +371,7 @@ function fromDraft(draft: MemoirDraft, base?: MemoirEntry): MemoirEntry {
     note: draft.note.trim(),
     wouldBuyAgain: kind === "thing" ? Boolean(draft.wouldBuyAgain) : undefined,
     photo: draft.photo,
+    photoFilter: draft.photo ? normalizePhotoFilterId(draft.photoFilter) : undefined,
     happenedOn: draft.happenedOn?.trim() || undefined,
     category: draft.category?.trim() || base?.category,
     stickerId:
@@ -404,6 +409,8 @@ export function normalizeStoredEntry(raw: unknown): MemoirEntry | null {
     note: typeof entry.note === "string" ? entry.note : "",
     wouldBuyAgain: kind === "thing" ? Boolean(entry.wouldBuyAgain) : undefined,
     photo: typeof entry.photo === "string" ? entry.photo : undefined,
+    photoFilter:
+      typeof entry.photo === "string" ? normalizePhotoFilterId((entry as MemoirEntry).photoFilter) : undefined,
     happenedOn: typeof entry.happenedOn === "string" ? entry.happenedOn : undefined,
     category: typeof entry.category === "string" && entry.category.trim()
       ? entry.category.trim()
@@ -526,6 +533,18 @@ export const useMemoir = create<MemoirState>()(
           entries: get().entries.map((entry) =>
             entry.id === id ? fromDraft(draft, entry) : entry,
           ),
+        });
+      },
+      setEntryPhotoFilter: (id, filterId) => {
+        const now = previewNowMs();
+        const unlocked = get().unlocked;
+        set({
+          entries: get().entries.map((entry) => {
+            if (entry.id !== id || !entry.photo) return entry;
+            const next = filterId ? normalizePhotoFilterId(filterId) : undefined;
+            if (next && !isPhotoFilterIdUsable(next, now, unlocked)) return entry;
+            return { ...entry, photoFilter: next, updatedAt: Date.now() };
+          }),
         });
       },
       setEntryStatus: (id, status) => {

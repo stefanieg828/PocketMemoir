@@ -7,6 +7,9 @@ import {
   verifyCheckoutSession,
 } from "@/lib/memoir/unlock-token";
 import { A2hsTip } from "@/components/a2hs-tip";
+import { ComingMondayPeek } from "@/components/coming-monday-peek";
+import { MonthlyRecapCard } from "@/components/monthly-recap-card";
+import { OnThisDayCard } from "@/components/on-this-day-card";
 import { AnalyticsListener } from "@/components/analytics-listener";
 import { CloudWelcome } from "@/components/cloud-backup";
 import { startCloudBackup } from "@/lib/memoir/cloud-backup";
@@ -18,6 +21,7 @@ import { LookPicker } from "@/components/look-picker";
 import { UnlockSheet } from "@/components/unlock-sheet";
 import { KeepSeal } from "@/components/keep-seal";
 import { PeekBanner } from "@/components/peek-banner";
+import { PreviewHost } from "@/components/preview-host";
 import { Wordmark } from "@/components/wordmark";
 import { TAGLINE } from "@/lib/memoir/copy";
 import { applyThemeToDocument } from "@/lib/memoir/looks";
@@ -188,6 +192,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
     >
       <AnalyticsListener />
+      <PreviewHost />
       <PeekBanner />
       <header className="app-header flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -213,6 +218,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="flex-1 pt-7">
         {pathname === "/" && !peeking ? (
           <>
+            <OnThisDayCard />
+            <ComingMondayPeek />
+            <MonthlyRecapCard />
             <WhatsNewCard />
             <A2hsTip />
             <CloudWelcome />
