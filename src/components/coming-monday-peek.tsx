@@ -22,7 +22,6 @@ export function ComingMondayPeek() {
       <p className="a2hs-tip-kicker" id="pack-peek-title">
         {peek.heading}
       </p>
-      <p className="pack-peek-body">a little look. they stay on the page until the drop.</p>
       <ul className="pack-peek-stickers" aria-label={`a peek at ${peek.pack.name}`}>
         {peek.stickers.map((s) => (
           <li key={s.id}>
