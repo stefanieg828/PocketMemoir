@@ -3350,21 +3350,62 @@
     gap: 0.4rem;
     min-height: 2.75rem;
   }
-  .whats-new {
-    align-items: flex-start;
-    flex-wrap: nowrap;
+  .whats-new-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 52;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: color-mix(in srgb, var(--color-ink) 32%, transparent);
   }
-  .whats-new-copy {
-    flex: 1;
-    min-width: 0;
+  .whats-new-dialog {
+    width: min(100%, 21.5rem);
+    padding: 1.25rem 1.15rem 1.15rem;
+    border: var(--b2, 2px) solid var(--color-line);
+    border-radius: 1.05rem;
+    background:
+      linear-gradient(165deg, color-mix(in srgb, var(--color-paper) 92%, #fff) 0%, var(--color-paper) 100%);
+    color: var(--color-ink);
+    box-shadow: var(--sh-lg, 0 18px 40px -18px rgb(0 0 0 / 0.4)), var(--soft, none);
+  }
+  .whats-new-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: clamp(1.4rem, 5vw, 1.7rem);
+    line-height: 1.15;
+    text-transform: lowercase;
+    color: var(--headline-color, var(--color-ink));
   }
   .whats-new-list {
-    margin: 0.2rem 0 0;
-    padding-left: 1.1rem;
+    margin: 0.75rem 0 0;
+    padding-left: 1.2rem;
     list-style: "♥  ";
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     line-height: 1.45;
     color: var(--color-ink);
+  }
+  .whats-new-list li + li {
+    margin-top: 0.28rem;
+  }
+  .whats-new-got-it {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.85rem;
+    margin-top: 1.05rem;
+    border: var(--b3, 3px) solid var(--color-line);
+    border-radius: var(--radius-chip, 999px);
+    background: var(--color-seal);
+    color: var(--color-seal-ink);
+    box-shadow: var(--sh-md, 0 2px 0 var(--color-line)), var(--soft, none);
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+  .whats-new-got-it:focus-visible {
+    outline: 3px solid var(--color-line);
+    outline-offset: 3px;
   }
   .hint-bubble {
     position: fixed;
