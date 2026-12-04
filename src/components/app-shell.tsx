@@ -221,7 +221,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <OnThisDayCard />
             <ComingMondayPeek />
             <MonthlyRecapCard />
-            <WhatsNewCard />
             <A2hsTip />
             <CloudWelcome />
             <BackupNudge />
@@ -245,6 +244,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
+      {!peeking ? <WhatsNewCard /> : null}
       {!peeking ? <TourOverlay /> : null}
       {!peeking ? <UnlockSheet /> : null}
       <HintLayer />
