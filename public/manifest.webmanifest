@@ -28,5 +28,12 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "fun.pocketmemoir.app",
+      "url": "https://play.google.com/store/apps/details?id=fun.pocketmemoir.app"
+    }
   ]
 }

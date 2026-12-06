@@ -1,4 +1,4 @@
-/* pocket memoir service worker (pm-push-v1). Push only: it caches nothing and never touches page loads. */
+/* pocket memoir service worker (pm-push-v1-gira). Push only: it caches nothing and never touches page loads. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { isRunningAsInstalledApp } from "@/lib/memoir/installed-display";
+import {
+  getRelatedPlayServerSnap,
+  getRelatedPlaySnap,
+  startRelatedPlayCheck,
+  subscribeRelatedPlay,
+} from "@/lib/memoir/related-play-app";
 
 /** Chromium's deferred install event (not in lib.dom yet everywhere). */
 export type BeforeInstallPromptEvent = Event & {
@@ -57,6 +63,7 @@ function ensureWired() {
   if (wired || typeof window === "undefined") return;
   wired = true;
   setSnap({ standalone: readStandalone(), ios: readIos(), android: readAndroid() });
+  startRelatedPlayCheck();
 
   const onChange = () => setSnap({ standalone: readStandalone() });
   window.matchMedia("(display-mode: standalone)").addEventListener?.("change", onChange);
@@ -97,10 +104,16 @@ function getServerSnap(): InstallSnap {
  */
 export function usePwaInstall() {
   const state = useSyncExternalStore(subscribe, getSnap, getServerSnap);
+  const play = useSyncExternalStore(
+    subscribeRelatedPlay,
+    getRelatedPlaySnap,
+    getRelatedPlayServerSnap,
+  );
 
   useEffect(() => {
     ensureWired();
     setSnap({ standalone: readStandalone(), ios: readIos(), android: readAndroid() });
+    startRelatedPlayCheck();
   }, []);
 
   const promptInstall = useCallback(async () => {
@@ -127,6 +140,10 @@ export function usePwaInstall() {
     ios: state.ios,
     /** Android browser UA, and not iOS. Hidden separately when standalone/TWA. */
     android: state.android && !state.standalone,
+    /** Play app is already installed (getInstalledRelatedApps). Fail-open: false if unknown. */
+    playAppInstalled: play.installed,
+    /** Android + API present, check still in flight — do not render Play badges yet. */
+    playCheckPending: play.pending,
     /** Chromium deferred install event is ready. */
     canPrompt: Boolean(state.deferred) && !state.standalone,
     /** Last userChoice from prompt(), if any. */

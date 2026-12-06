@@ -2371,6 +2371,16 @@
     margin-top: 0.45rem;
   }
 
+  /* Hide Play badges when getInstalledRelatedApps() finds the Play app (fail-open otherwise). */
+  html.pm-play-pending .play-badge-link,
+  html.pm-has-play-app .play-badge-link,
+  html.pm-play-pending .a2hs-tip:has(.a2hs-tip-play),
+  html.pm-has-play-app .a2hs-tip:has(.a2hs-tip-play),
+  html.pm-play-pending .a2hs-settings:has(.a2hs-settings-play),
+  html.pm-has-play-app .a2hs-settings:has(.a2hs-settings-play) {
+    display: none !important;
+  }
+
   /* ——— Categories / shelf manager ——— */
   .categories-section {
     margin-top: 1.35rem;

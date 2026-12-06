@@ -40,7 +40,7 @@ export function A2hsTip() {
   const dismissed = useMemoir((s) => s.a2hsTipDismissed);
   const dismiss = useMemoir((s) => s.dismissA2hsTip);
   const peeking = useIsPeeking();
-  const { standalone, ios, android, canPrompt, choice, promptInstall } = usePwaInstall();
+  const { standalone, ios, android, playAppInstalled, playCheckPending, canPrompt, choice, promptInstall } = usePwaInstall();
 
   // Once they install (or accept the prompt), tuck the tip away for good.
   useEffect(() => {
@@ -48,6 +48,9 @@ export function A2hsTip() {
   }, [standalone, choice, dismiss]);
 
   if (!hasHydrated || !tourSeen || dismissed || standalone || peeking) return null;
+  // Hide the Play first-visit card while the install check is in flight, and
+  // when the Play app is already on the device. Fail-open otherwise (show it).
+  if (android && (playCheckPending || playAppInstalled)) return null;
 
   // iOS always gets Share steps. Android gets the official Play badge (not A2HS).
   // Other Chromium gets Install when BIP is ready.
@@ -124,8 +127,9 @@ export function A2hsTip() {
 
 /** Quiet install line for Keep them safe — only when not already installed. */
 export function A2hsSettingsHint() {
-  const { standalone, ios, android, canPrompt, promptInstall } = usePwaInstall();
+  const { standalone, ios, android, playAppInstalled, playCheckPending, canPrompt, promptInstall } = usePwaInstall();
   if (standalone) return null;
+  if (android && (playCheckPending || playAppInstalled)) return null;
 
   return (
     <div className="a2hs-settings">
