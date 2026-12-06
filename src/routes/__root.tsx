@@ -107,6 +107,8 @@ function RootDocument() {
           />
         </noscript>
         {/* end Pinterest Tag */}
+        {/* gentle reminders + review ask (loads after the page) */}
+        <script defer src="/nudge.js" />
       </head>
       <body>
         <PreviewHostBridge />
