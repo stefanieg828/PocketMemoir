@@ -3,6 +3,7 @@
   "use strict";
   if (window.__nudgeLoaded) return;
   window.__nudgeLoaded = 1;
+  if (/^\/(privacy|terms|delete-data)/.test(location.pathname)) return; /* never on legal pages */
   var C = {"app":"pm","pkg":"fun.pocketmemoir.app","twaKey":"pm.twaSession","api":"https://api.pocketmemoir.fun/push","sw":"/sw.js","legacyRateKey":null,"dialogSel":"[role=dialog],[role=alertdialog],[data-state=open][role=dialog]","delayMs":10000,"bg":"#fff3df","ink":"#3b2a2a","accent":"#9b2d4a","font":"'Patrick Hand',system-ui,-apple-system,sans-serif","play":"https://play.google.com/store/apps/details?id=fun.pocketmemoir.app","market":"market://details?id=fun.pocketmemoir.app","push":{"title":"want a gentle reminder? ✿","body":"if it has been a week, we can send one little nudge to save a moment. just one, never spam.","yes":"yes please","no":"not now"},"review":{"title":"enjoying pocket memoir?","body":"if your scrapbook is making you smile, a quick rating on google play helps so much. thank you!","yes":"rate on google play","later":"later","no":"no thanks"}};
   var DAY = 86400000;
   var LS = null, SS = null;
