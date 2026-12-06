@@ -10,6 +10,7 @@ export type BeforeInstallPromptEvent = Event & {
 type InstallSnap = {
   standalone: boolean;
   ios: boolean;
+  android: boolean;
   deferred: BeforeInstallPromptEvent | null;
   choice: "accepted" | "dismissed" | null;
 };
@@ -26,10 +27,18 @@ function readIos(): boolean {
   return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
 
+/** Android browser (not iOS). Used to offer the Play Store badge instead of A2HS. */
+function readAndroid(): boolean {
+  if (typeof navigator === "undefined") return false;
+  if (readIos()) return false;
+  return /Android/i.test(navigator.userAgent);
+}
+
 const listeners = new Set<() => void>();
 let snap: InstallSnap = {
   standalone: false,
   ios: false,
+  android: false,
   deferred: null,
   choice: null,
 };
@@ -47,7 +56,7 @@ function setSnap(patch: Partial<InstallSnap>) {
 function ensureWired() {
   if (wired || typeof window === "undefined") return;
   wired = true;
-  setSnap({ standalone: readStandalone(), ios: readIos() });
+  setSnap({ standalone: readStandalone(), ios: readIos(), android: readAndroid() });
 
   const onChange = () => setSnap({ standalone: readStandalone() });
   window.matchMedia("(display-mode: standalone)").addEventListener?.("change", onChange);
@@ -75,7 +84,7 @@ function getSnap() {
 }
 
 function getServerSnap(): InstallSnap {
-  return { standalone: false, ios: false, deferred: null, choice: null };
+  return { standalone: false, ios: false, android: false, deferred: null, choice: null };
 }
 
 /**
@@ -91,7 +100,7 @@ export function usePwaInstall() {
 
   useEffect(() => {
     ensureWired();
-    setSnap({ standalone: readStandalone(), ios: readIos() });
+    setSnap({ standalone: readStandalone(), ios: readIos(), android: readAndroid() });
   }, []);
 
   const promptInstall = useCallback(async () => {
@@ -116,6 +125,8 @@ export function usePwaInstall() {
     standalone: state.standalone,
     /** iPhone / iPad Safari (or Chrome on iOS — still no BIP). */
     ios: state.ios,
+    /** Android browser UA, and not iOS. Hidden separately when standalone/TWA. */
+    android: state.android && !state.standalone,
     /** Chromium deferred install event is ready. */
     canPrompt: Boolean(state.deferred) && !state.standalone,
     /** Last userChoice from prompt(), if any. */

@@ -2350,6 +2350,27 @@
     margin-top: 0.35rem;
   }
 
+  .play-badge-link {
+    display: inline-block;
+    line-height: 0;
+    flex-shrink: 0;
+  }
+
+  .play-badge-img {
+    display: block;
+    width: auto;
+    height: 54px;
+    max-width: 180px;
+  }
+
+  .a2hs-tip-play {
+    margin-top: 0.1rem;
+  }
+
+  .a2hs-settings-play {
+    margin-top: 0.45rem;
+  }
+
   /* ——— Categories / shelf manager ——— */
   .categories-section {
     margin-top: 1.35rem;

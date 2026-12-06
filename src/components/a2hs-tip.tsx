@@ -5,6 +5,27 @@ import { usePwaInstall } from "@/lib/memoir/use-pwa-install";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
 import { useMemoir } from "@/lib/memoir/store";
 
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=fun.pocketmemoir.app";
+
+function PlayBadge({ className }: { className?: string }) {
+  return (
+    <a
+      className={className ?? "play-badge-link"}
+      href={PLAY_STORE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        className="play-badge-img"
+        src="/google-play-badge.png"
+        alt="Get it on Google Play"
+        width={646}
+        height={250}
+      />
+    </a>
+  );
+}
+
 /**
  * Soft first-visit Add to Home Screen / install slip.
  * Waits until the tour is done (or was skipped) so it never stacks on top.
@@ -19,7 +40,7 @@ export function A2hsTip() {
   const dismissed = useMemoir((s) => s.a2hsTipDismissed);
   const dismiss = useMemoir((s) => s.dismissA2hsTip);
   const peeking = useIsPeeking();
-  const { standalone, ios, canPrompt, choice, promptInstall } = usePwaInstall();
+  const { standalone, ios, android, canPrompt, choice, promptInstall } = usePwaInstall();
 
   // Once they install (or accept the prompt), tuck the tip away for good.
   useEffect(() => {
@@ -28,19 +49,22 @@ export function A2hsTip() {
 
   if (!hasHydrated || !tourSeen || dismissed || standalone || peeking) return null;
 
-  // iOS always gets Share steps. Chromium gets Install when BIP is ready.
+  // iOS always gets Share steps. Android gets the official Play badge (not A2HS).
+  // Other Chromium gets Install when BIP is ready.
   // Soft menu hint only on touch-ish phones — skip quiet desktop nags.
   const touchy =
     typeof window !== "undefined" &&
     (window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
       Math.min(window.innerWidth, window.innerHeight) < 520);
-  const mode: "ios" | "prompt" | "menu" | null = ios
+  const mode: "ios" | "play" | "prompt" | "menu" | null = ios
     ? "ios"
-    : canPrompt
-      ? "prompt"
-      : touchy
-        ? "menu"
-        : null;
+    : android
+      ? "play"
+      : canPrompt
+        ? "prompt"
+        : touchy
+          ? "menu"
+          : null;
 
   if (!mode) return null;
 
@@ -52,6 +76,10 @@ export function A2hsTip() {
           <p className="backup-nudge-text a2hs-tip-body">
             tap <strong>share</strong>, then <strong>add to home screen</strong> — a tiny scrapbook
             right on your phone.
+          </p>
+        ) : mode === "play" ? (
+          <p className="backup-nudge-text a2hs-tip-body">
+            get pocket memoir on google play — a tiny scrapbook right on your phone.
           </p>
         ) : mode === "prompt" ? (
           <p className="backup-nudge-text a2hs-tip-body">
@@ -65,7 +93,9 @@ export function A2hsTip() {
         )}
       </div>
       <div className="backup-nudge-actions a2hs-tip-actions">
-        {mode === "prompt" ? (
+        {mode === "play" ? (
+          <PlayBadge className="play-badge-link a2hs-tip-play" />
+        ) : mode === "prompt" ? (
           <button
             type="button"
             className="kind-chip a2hs-tip-install"
@@ -94,16 +124,23 @@ export function A2hsTip() {
 
 /** Quiet install line for Keep them safe — only when not already installed. */
 export function A2hsSettingsHint() {
-  const { standalone, ios, canPrompt, promptInstall } = usePwaInstall();
+  const { standalone, ios, android, canPrompt, promptInstall } = usePwaInstall();
   if (standalone) return null;
 
   return (
     <div className="a2hs-settings">
-      <p className="a2hs-settings-lede">want it on your home screen?</p>
+      <p className="a2hs-settings-lede">
+        {android ? "want it on your phone?" : "want it on your home screen?"}
+      </p>
       {ios ? (
         <p className="a2hs-settings-steps">
           tap share → add to home screen. soft little icon, yours alone.
         </p>
+      ) : android ? (
+        <>
+          <p className="a2hs-settings-steps">get pocket memoir on google play.</p>
+          <PlayBadge className="play-badge-link a2hs-settings-play" />
+        </>
       ) : canPrompt ? (
         <button
           type="button"
