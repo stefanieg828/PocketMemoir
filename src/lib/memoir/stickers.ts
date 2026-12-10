@@ -239,7 +239,7 @@ export const SNOW_DAY_IDS = [
   "sd-dog",
   "sd-skates",
   "sd-snow-mailbox",
-  "sd-snow-angel",
+  "sd-fireplace",
   "sd-frozen-pond-bench",
   "sd-snowy-bird-feeder",
   "sd-snowy-boots",
