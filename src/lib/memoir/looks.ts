@@ -4,7 +4,7 @@ export type LookSkin = {
   id: LookId;
   name: string;
   line: string;
-  /** 99¢ unlock marker — gated by the unlock sheet / payment success. */
+  /** Paid marker. Every look is free now (dec 2026), so all are false. */
   unlock: boolean;
   /** Short kicker shown above Shelf headings. */
   kicker: string;
@@ -22,14 +22,14 @@ export const LOOK_SKINS: Record<LookId, LookSkin> = {
     id: "comic",
     name: "comic",
     line: "heavy ink, CMYK brights, halftone dots, starbursts.",
-    unlock: true,
+    unlock: false,
     kicker: "comic edition",
   },
   riso: {
     id: "riso",
     name: "risograph zine",
     line: "two inks on grainy cream, torn edges, off-register stamps.",
-    unlock: true,
+    unlock: false,
     kicker: "risograph zine",
   },
 };

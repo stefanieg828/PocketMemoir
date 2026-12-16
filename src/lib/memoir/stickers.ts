@@ -3,6 +3,8 @@
  * Separate from category "sticker" chips on scraps (`stickerId` on entries).
  */
 
+import { isPhotoStickerId, photoStickerSrc } from "./photo-stickers.ts";
+
 export type StickerMarkId =
   | "heart"
   | "heart-soft"
@@ -29,7 +31,11 @@ export type StickerMarkId =
   | Thanksgiving2StickerId
   | FirstFrostStickerId
   | FiresideNestStickerId
-  | SnowDayStickerId;
+  | SnowDayStickerId
+  | PhotoStickerId;
+
+/** Photo stickers the user cut out (day 7 drop). Images live in IndexedDB. */
+export type PhotoStickerId = `ph-${string}`;
 
 export const GULF_COAST_IDS = [
   "gulf-pelican", "gulf-sand-dollar", "gulf-conch", "gulf-scallop", "gulf-starfish",
@@ -515,17 +521,25 @@ const STICKER_INDEX = new Map<string, { sticker: StickerMark; pack: StickerPack 
   STICKER_PACKS.flatMap((pack) => pack.stickers.map((sticker) => [sticker.id, { sticker, pack }] as const)),
 );
 
+/** Pseudo pack for photo stickers: paid, always released, contents live in IndexedDB. */
+export const PHOTO_STICKER_PACK: StickerPack = { id: "photo", name: "my photo stickers", free: false, stickers: [] };
+
 export function packForSticker(id: string): StickerPack | undefined {
+  if (isPhotoStickerId(id)) return PHOTO_STICKER_PACK;
   return STICKER_INDEX.get(id)?.pack;
 }
 
 export const PAGE_STICKER_CAP = 24;
 
 export function isStickerMarkId(value: unknown): value is StickerMarkId {
-  return typeof value === "string" && STICKER_INDEX.has(value);
+  return typeof value === "string" && (STICKER_INDEX.has(value) || isPhotoStickerId(value));
 }
 
 export function stickerById(id: string): StickerMark | undefined {
+  if (isPhotoStickerId(id)) {
+    const src = photoStickerSrc(id);
+    return { id: id as PhotoStickerId, name: "photo sticker", mark: id as PhotoStickerId, ...(src ? { src } : {}) };
+  }
   return STICKER_INDEX.get(id)?.sticker;
 }
 

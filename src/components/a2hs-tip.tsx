@@ -59,15 +59,11 @@ export function A2hsTip() {
     typeof window !== "undefined" &&
     (window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
       Math.min(window.innerWidth, window.innerHeight) < 520);
-  const mode: "ios" | "play" | "prompt" | "menu" | null = ios
-    ? "ios"
-    : android
-      ? "play"
-      : canPrompt
-        ? "prompt"
-        : touchy
-          ? "menu"
-          : null;
+  // iPhone only (dec 2026): a small, dismissible share then add to home screen tip.
+  // Android already gets the Play app, and desktop doesn't need a nudge.
+  const iphone = ios && typeof navigator !== "undefined" && /iPhone|iPod/i.test(navigator.userAgent);
+  void android; void canPrompt; void touchy;
+  const mode = (iphone ? "ios" : null) as "ios" | "play" | "prompt" | "menu" | null;
 
   if (!mode) return null;
 
@@ -77,7 +73,7 @@ export function A2hsTip() {
         <p className="a2hs-tip-kicker">pocket it</p>
         {mode === "ios" ? (
           <p className="backup-nudge-text a2hs-tip-body">
-            tap <strong>share</strong>, then <strong>add to home screen</strong> — a tiny scrapbook
+            tap <strong>share</strong>, then <strong>add to home screen</strong> for a tiny scrapbook
             right on your phone.
           </p>
         ) : mode === "play" ? (

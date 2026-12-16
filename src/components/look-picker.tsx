@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Lock, X } from "lucide-react";
+import { X } from "lucide-react";
 import { BackupSection } from "@/components/backup-section";
 import { CategoriesSection } from "@/components/categories-section";
 import { AboutSection } from "@/components/about-section";
@@ -17,7 +17,6 @@ import {
 import { usePickerUi } from "@/lib/memoir/picker-ui";
 import { useIsPeeking, usePeekSession } from "@/lib/memoir/peek-session";
 import { useMemoir } from "@/lib/memoir/store";
-import { PLAN_FREE_NAME, PLAN_PAID_NAME, UNLOCK_PRICE_LABEL } from "@/lib/memoir/unlock";
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { LOOK_IDS, MODES, type LookId, type ModeId } from "@/lib/memoir/types";
 import { cn } from "@/lib/utils";
@@ -238,20 +237,7 @@ function LookCard({
       onClick={onPick}
       className={cn("picker-card picker-card-look", selected && "is-selected")}
     >
-      {skin.unlock ? (
-        unlocked ? (
-          <span className="unlock-badge unlock-badge-done" title={PLAN_PAID_NAME}>
-            {PLAN_PAID_NAME} ✓
-          </span>
-        ) : (
-          <span className="unlock-badge" title={`unlock ${PLAN_PAID_NAME} · ${UNLOCK_PRICE_LABEL}`}>
-            <Lock className="size-3" strokeWidth={2.5} aria-hidden="true" />
-            {UNLOCK_PRICE_LABEL}
-          </span>
-        )
-      ) : (
-        <span className="unlock-badge unlock-badge-free">{PLAN_FREE_NAME}</span>
-      )}
+      {/* every look is free now, so no price or plan stamp on looks */}
       <span className={cn("look-swatch", `look-swatch-${id}`)} style={style} aria-hidden="true">
         <span className="ls-title">{id === "storybook" ? "Memoir" : id === "comic" ? "POW!" : "Zine"}</span>
         <span className="ls-dots">

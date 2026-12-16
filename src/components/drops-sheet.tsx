@@ -4,6 +4,11 @@ import { toast } from "sonner";
 import { create } from "zustand";
 import { X } from "lucide-react";
 import { MemoriesJar } from "@/components/memories-jar";
+import { StickerMark } from "@/components/sticker-mark";
+import { usePhotoMakerUi } from "@/components/photo-sticker-maker";
+import { deletePhotoSticker, PHOTO_STICKER_CAP, usePhotoStickers } from "@/lib/memoir/photo-stickers";
+import { useStickerUi } from "@/lib/memoir/sticker-ui";
+import type { StickerMarkId } from "@/lib/memoir/stickers";
 import { useMemoir } from "@/lib/memoir/store";
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
@@ -35,6 +40,10 @@ import {
   type Prompt,
 } from "@/lib/memoir/drops";
 import { TITLE_MAX } from "@/lib/memoir/types";
+import { GIFT_API, openGiftSheet } from "@/lib/memoir/gift";
+import { CARD_DESIGNS, GREETINGS, renderHolidayCard, type CardDesign } from "@/lib/memoir/holiday-card";
+import { addDays, deleteCapsule, localToday, openCapsule, sealCapsule, useCapsules } from "@/lib/memoir/capsules";
+import { compressPhoto } from "@/lib/memoir/photos";
 
 export const useDropsUi = create<{ open: boolean; day: number | null; show: (day?: number | null) => void; close: () => void }>((set) => ({
   open: false,
@@ -47,14 +56,78 @@ const tagFor = (d: Drop, st: string) =>
   st === "wip" ? "in the works" : st === "soon" ? "opens " + fmtDropDate(dropDate(d)) : st === "paid" ? "\u{1F512} big scraps" : d.free ? "free for everyone" : "big scraps";
 
 /** Shelf card during the 12 days (and jan 1 to 7). */
+type GiftLive = { ok: boolean; state: "soon" | "open" | "soldout" | "over"; code?: string; left?: number; cap?: number; extended?: boolean };
+
+/** Today's gift code and live count (no manual posting). Refreshes every minute while visible. */
+function useGiftLive(enabled: boolean): GiftLive | null {
+  const [live, setLive] = useState<GiftLive | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let dead = false;
+    const go = () => {
+      if (document.hidden) return;
+      const o = dropOverride();
+      let q = "?app=pm";
+      if (o) {
+        q += "&preview_day=" + o;
+        try {
+          if (/[?&]gift_full=1/.test(window.location.search)) sessionStorage.setItem("pm.giftFull", "1");
+          if (/[?&]gift_full=0/.test(window.location.search)) sessionStorage.removeItem("pm.giftFull");
+          if (sessionStorage.getItem("pm.giftFull") === "1") q += "&preview_full=1";
+        } catch {
+          /* ignore */
+        }
+      }
+      fetch(GIFT_API + "/live" + q, { cache: "no-store" })
+        .then((r) => r.json())
+        .then((j: GiftLive) => {
+          if (!dead && j && j.ok) setLive(j);
+        })
+        .catch(() => {});
+    };
+    go();
+    const t = window.setInterval(go, 60000);
+    const vis = () => !document.hidden && go();
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      dead = true;
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, [enabled]);
+  return live;
+}
+
 export function DropsCard() {
   const hasHydrated = useMemoir((s) => s.hasHydrated);
   const unlocked = useMemoir((s) => s.unlocked);
   const show = useDropsUi((s) => s.show);
   const peeking = useIsPeeking();
-  if (!hasHydrated || peeking || !dropsWindowOpen()) return null;
+  const windowOpen = dropsWindowOpen();
+  const live = useGiftLive(hasHydrated && !peeking && !unlocked && windowOpen);
+  if (!hasHydrated || peeking || !windowOpen) return null;
   const cur = latestDrop();
   const today = dropToday();
+  if (!unlocked && live && today <= "2027-01-01" && (live.state === "open" || live.state === "soldout")) {
+    const open = live.state === "open" && live.code;
+    return (
+      <button
+        type="button"
+        className={"drops-card on-cork" + (open ? " drops-card-gift" : "")}
+        onClick={() => (open ? openGiftSheet(live.code) : show(cur && dropDate(cur) === today ? cur.day : null))}
+      >
+        <span className="drops-card-g" aria-hidden="true">{"\u{1F381}"}</span>
+        <span className="drops-card-t">
+          <b>{open ? "free big scraps forever \u00B7 code " + live.code : "today\u2019s gifts are all claimed"}</b>
+          <small>
+            {open
+              ? live.left + " of " + live.cap + " left " + (live.extended ? "from day 1" : "today") + " \u00B7 tap to claim yours"
+              : "come back tomorrow for a new code. tap to see today\u2019s drop."}
+          </small>
+        </span>
+      </button>
+    );
+  }
   const fresh = cur && dropDate(cur) === today;
   const st = cur ? dropState(cur, unlocked) : "soon";
   return (
@@ -341,6 +414,215 @@ function RecapPanel() {
   );
 }
 
+function StickersPanel({ close }: { close: () => void }) {
+  const rows = usePhotoStickers((s) => s.rows);
+  const showMaker = usePhotoMakerUi((s) => s.show);
+  const arm = useStickerUi((s) => s.arm);
+  const placed = useMemoir((s) => s.pageStickers);
+  const removePlaced = useMemoir((s) => s.removePageSticker);
+  return (
+    <div className="psm-panel">
+      <button
+        type="button"
+        className="drop-btn"
+        onClick={() => {
+          close();
+          showMaker();
+        }}
+      >
+        {"\u2702\uFE0F"} make a photo sticker
+      </button>
+      {rows.length ? (
+        <>
+          <p className="drop-sub">your photo stickers ({rows.length} of {PHOTO_STICKER_CAP}). tap one, then tap your page to stick it.</p>
+          <ul className="psm-mine">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  className="psm-mine-btn"
+                  aria-label="stick this photo sticker"
+                  onClick={() => {
+                    arm(r.id as StickerMarkId);
+                    close();
+                    window.setTimeout(() => document.querySelector(".sticker-layer-armed")?.scrollIntoView({ block: "center", behavior: "smooth" }), 200);
+                    toast("tap your page to stick it.");
+                  }}
+                >
+                  <StickerMark mark={r.id as StickerMarkId} />
+                </button>
+                <button
+                  type="button"
+                  className="psm-mine-x"
+                  aria-label="delete this photo sticker"
+                  onClick={() => {
+                    if (!window.confirm("delete this photo sticker? it peels off your pages too.")) return;
+                    placed.filter((p) => p.stickerId === r.id).forEach((p) => removePlaced(p.id));
+                    void deletePhotoSticker(r.id);
+                  }}
+                >
+                  <X className="size-3" strokeWidth={2.6} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="drop-sub">your photo stickers also show up in the stickers tray on your pages.</p>
+      )}
+    </div>
+  );
+}
+
+
+function CardsPanel() {
+  const entries = useMemoir((s) => s.entries);
+  const list = useMemo(() => [...entries].sort((a, b) => b.createdAt - a.createdAt).slice(0, 40), [entries]);
+  const [design, setDesign] = useState<CardDesign>("snowy");
+  const [greeting, setGreeting] = useState(GREETINGS[0]!);
+  const [scrap, setScrap] = useState<string>(list.find((e) => e.photo)?.id ?? list[0]?.id ?? "");
+  const [to, setTo] = useState("");
+  const [message, setMessage] = useState("");
+  const [from, setFrom] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [url, setUrl] = useState<string | null>(null);
+  const entry = list.find((e) => e.id === scrap) || null;
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  async function make(share: boolean) {
+    setBusy(true);
+    try {
+      const blob = await renderHolidayCard({ design, greeting, to: to.trim(), message: message.trim(), from: from.trim(), entry });
+      setUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
+      if (share) {
+        const how = await shareOrDownloadCard(blob, "holiday-card.png", greeting);
+        if (how === "downloaded") toast("saved your card. send it from your photos.");
+      }
+    } catch {
+      toast.error("couldn't make that card. try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="hc-panel">
+      <p className="drops-kicker">design</p>
+      <div className="drop-chips">
+        {CARD_DESIGNS.map((d) => (
+          <button key={d.id} type="button" aria-pressed={design === d.id} className={"drop-chip hc-sw hc-" + d.id + (design === d.id ? " on" : "")} onClick={() => setDesign(d.id)}>{d.name}</button>
+        ))}
+      </div>
+      <p className="drops-kicker">greeting</p>
+      <div className="drop-chips">
+        {GREETINGS.map((g) => (
+          <button key={g} type="button" aria-pressed={greeting === g} className={"drop-chip" + (greeting === g ? " on" : "")} onClick={() => setGreeting(g)}>{g}</button>
+        ))}
+      </div>
+      {list.length ? (
+        <>
+          <p className="drops-kicker">add a scrap</p>
+          <select className="hc-in" value={scrap} onChange={(e) => setScrap(e.target.value)} aria-label="pick a scrap">
+            <option value="">no scrap, just words</option>
+            {list.map((e) => (<option key={e.id} value={e.id}>{(e.photo ? "\u{1F4F7} " : "") + e.title.slice(0, 50)}</option>))}
+          </select>
+        </>
+      ) : null}
+      <input className="hc-in" placeholder="to (like grandma)" maxLength={40} value={to} onChange={(e) => setTo(e.target.value)} aria-label="to" />
+      <textarea className="hc-in" rows={3} placeholder="your message" maxLength={240} value={message} onChange={(e) => setMessage(e.target.value)} aria-label="message" />
+      <input className="hc-in" placeholder="from (your name)" maxLength={40} value={from} onChange={(e) => setFrom(e.target.value)} aria-label="from" />
+      <div className="psm-actions">
+        <button type="button" className="drop-btn drop-btn-alt" disabled={busy} onClick={() => void make(false)}>{busy ? "drawing\u2026" : "preview"}</button>
+        <button type="button" className="drop-btn" disabled={busy} onClick={() => void make(true)}>{"\u{1F4AC}"} send by text</button>
+      </div>
+      {url ? <img className="hc-preview" src={url} alt="your holiday card" /> : null}
+      <p className="drop-sub psm-tip">on your phone, send by text opens your share sheet. pick messages and choose who gets it.</p>
+    </div>
+  );
+}
+
+function CapsulePanel() {
+  const caps = useCapsules();
+  const today = localToday();
+  const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
+  const [photo, setPhoto] = useState<string | undefined>();
+  const [when, setWhen] = useState(addDays(today, 365));
+  const presets: [string, string][] = [["in a month", addDays(today, 30)], ["in 6 months", addDays(today, 182)], ["in a year", addDays(today, 365)], ["next christmas", (Number(today.slice(0, 4)) + (today.slice(5) >= "12-25" ? 1 : 0)) + "-12-25"]];
+  const fmt = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }).toLowerCase();
+  return (
+    <div className="tc-panel">
+      <input className="hc-in" placeholder="name it (like dear future me)" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} aria-label="capsule name" />
+      <textarea className="hc-in" rows={4} placeholder="what do you want future you to remember?" maxLength={1200} value={note} onChange={(e) => setNote(e.target.value)} aria-label="note to future you" />
+      <label className="drop-btn drop-btn-alt tc-photo">
+        {photo ? "\u2713 photo tucked in" : "\u{1F4F7} tuck in a photo"}
+        <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) { try { setPhoto(await compressPhoto(f)); } catch { toast("couldn't add that photo."); } } }} />
+      </label>
+      <p className="drops-kicker">open it</p>
+      <div className="drop-chips">
+        {presets.map(([l, d]) => (<button key={l} type="button" aria-pressed={when === d} className={"drop-chip" + (when === d ? " on" : "")} onClick={() => setWhen(d)}>{l}</button>))}
+      </div>
+      <input className="hc-in" type="date" min={addDays(today, 1)} value={when} onChange={(e) => e.target.value && setWhen(e.target.value)} aria-label="open date" />
+      <button
+        type="button"
+        className="drop-btn"
+        disabled={!note.trim() && !photo}
+        onClick={() => {
+          try {
+            sealCapsule({ title: title.trim() || "dear future me", note: note.trim(), photo, openOn: when <= today ? addDays(today, 1) : when });
+            setTitle(""); setNote(""); setPhoto(undefined);
+            toast("sealed! it opens " + fmt(when) + ".");
+          } catch {
+            toast.error("couldn't seal it. try a smaller photo.");
+          }
+        }}
+      >
+        {"\u{1F512}"} seal it until {fmt(when)}
+      </button>
+      {caps.length ? (
+        <ul className="tc-list">
+          {caps.map((c) => {
+            const ready = c.openOn <= today;
+            return (
+              <li key={c.id} className={"tc-cap" + (ready ? " ready" : "")}>
+                <span className="tc-ic" aria-hidden="true">{c.opened ? "\u{1F4DC}" : ready ? "\u2728" : "\u{1F512}"}</span>
+                <span className="tc-t"><b>{c.title}</b><small>{c.opened ? "opened" : ready ? "ready to open!" : "opens " + fmt(c.openOn)}</small></span>
+                {ready ? (
+                  <button type="button" className="drop-chip" onClick={() => openCapsule(c.id)}>{c.opened ? "read" : "open"}</button>
+                ) : (
+                  <button type="button" className="drop-chip" onClick={() => { if (window.confirm("unseal and delete this capsule? you won't see what's inside.")) deleteCapsule(c.id); }}>remove</button>
+                )}
+                {ready && c.opened ? (
+                  <div className="tc-open">
+                    {c.photo ? <img src={c.photo} alt="" /> : null}
+                    <p>{c.note}</p>
+                    <small>sealed {new Date(c.sealedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }).toLowerCase()}</small>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <p className="drop-sub psm-tip">capsules stay on this phone. what&apos;s inside stays hidden until the day you pick.</p>
+    </div>
+  );
+}
+
+/** Shelf nudge when a time capsule is ready. */
+export function CapsuleCard() {
+  const caps = useCapsules();
+  const show = useDropsUi((s) => s.show);
+  const peeking = useIsPeeking();
+  const today = localToday();
+  const ready = caps.filter((c) => !c.opened && c.openOn <= today);
+  if (peeking || !ready.length) return null;
+  return (
+    <button type="button" className="drops-card on-cork" onClick={() => show(9)}>
+      <span className="drops-card-g" aria-hidden="true">{"\u2728"}</span>
+      <span className="drops-card-t"><b>a time capsule is ready</b><small>{ready[0]!.title} is ready to open. tap to see it.</small></span>
+    </button>
+  );
+}
+
 function DropBody({ d, close }: { d: Drop; close: () => void }) {
   switch (d.kind) {
     case "prompts":
@@ -357,6 +639,12 @@ function DropBody({ d, close }: { d: Drop; close: () => void }) {
       return <MemoriesJar onClose={close} />;
     case "winter":
       return <WinterPanel />;
+    case "stickers":
+      return <StickersPanel close={close} />;
+    case "cards":
+      return <CardsPanel />;
+    case "capsule":
+      return <CapsulePanel />;
     case "pin":
       return <PinPanel />;
     case "recap":
@@ -415,6 +703,25 @@ export function DropsSheet() {
                 ) : (
                   <p className="drop-sub">this one opens {fmtDropDate(dropDate(d))}. check back then!</p>
                 )}
+                {d.bonus ? (
+                  <div className="drop-bonus">
+                    <p className="drops-kicker">{"\u{1F381}"} bonus {"\u00B7"} {d.bonus.free ? "free for everyone" : "big scraps"}</p>
+                    <h3 className="drop-bonus-title">{d.bonus.title}</h3>
+                    <p className="drop-sub">{d.bonus.what}</p>
+                    {(() => {
+                      const bs = dropState(d.bonus, unlocked, today);
+                      return bs === "open" ? (
+                        <DropBody d={d.bonus} close={close} />
+                      ) : bs === "paid" ? (
+                        <button type="button" className="drop-btn" onClick={() => { close(); openUnlock(true); }}>
+                          {"\u{1F512}"} get big scraps
+                        </button>
+                      ) : (
+                        <p className="drop-sub">this one opens {fmtDropDate(dropDate(d.bonus))}. check back then!</p>
+                      );
+                    })()}
+                  </div>
+                ) : null}
                 <button type="button" className="drop-btn drop-btn-alt drops-all" onClick={() => show(null)}>
                   see all the drops
                 </button>
@@ -438,6 +745,7 @@ export function DropsSheet() {
                     <span className="drops-n">day {x.day} {"\u00B7"} {fmtDropDate(dropDate(x))}</span>
                     <b>{x.star ? "\u2605 " : ""}{x.title}</b>
                     <small>{tagFor(x, st)}</small>
+                    {x.bonus ? <small className="drops-bonus-tag">+ {x.bonus.title}{x.bonus.free && !x.free ? ", free for everyone" : ""}</small> : null}
                   </button>
                 );
               })}

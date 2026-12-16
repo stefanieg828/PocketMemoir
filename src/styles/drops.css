@@ -178,3 +178,50 @@ html[data-winter="1"] .wm-story::before { filter: hue-rotate(160deg) saturate(0.
   .pm-print-meta { color: #777; font-size: 10pt; margin: 0 0 0.08in; }
   .pm-print-scrap::after { content: ""; display: block; clear: both; }
 }
+
+/* day 5 bonus inside the jar drop */
+.drop-bonus { margin-top: 1rem; padding: 0.8rem 0.9rem; border: 1.5px dashed var(--color-sage); border-radius: 14px; background: color-mix(in srgb, var(--color-sage) 10%, transparent); }
+.drop-bonus-title { font-family: var(--font-display, Georgia, serif); font-size: 1.15rem; margin: 0.1rem 0 0.2rem; }
+.drops-tile .drops-bonus-tag { color: var(--color-sage-deep, var(--color-muted)); font-weight: 600; }
+
+/* day 7 photo sticker maker */
+.psm-dialog { max-width: 560px; }
+.psm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.psm-actions .drop-btn { flex: 1 1 auto; margin: 0; }
+.psm-paste { margin-top: 0.7rem; min-height: 64px; border: 2px dashed var(--color-muted); border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 0.6rem; color: var(--color-muted); font-size: 0.9rem; -webkit-user-select: text; user-select: text; caret-color: transparent; outline: none; }
+.psm-paste:focus { border-color: var(--color-sage); }
+.psm-tip { font-size: 0.85rem; }
+.psm-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+.psm-help { margin: 0.4rem 0; font-size: 0.9rem; }
+.psm-brush { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--color-muted); }
+.psm-brush input { flex: 1; }
+.psm-stage { position: relative; border-radius: 14px; overflow: hidden; margin-top: 0.3rem;
+  background-color: #fff; background-image: linear-gradient(45deg, #e9e4da 25%, transparent 25%), linear-gradient(-45deg, #e9e4da 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e9e4da 75%), linear-gradient(-45deg, transparent 75%, #e9e4da 75%);
+  background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0; }
+.psm-canvas { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; touch-action: none; cursor: crosshair; }
+.psm-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.7); font-weight: 600; }
+.psm-mine { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.5rem; }
+.psm-mine li { position: relative; }
+.psm-mine-btn { width: 100%; aspect-ratio: 1; border: 1.5px solid var(--color-line, #ddd); border-radius: 12px; background: transparent; padding: 6px; cursor: pointer; }
+.psm-mine-x { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--color-ink, #333); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.deco-sticker-photo { object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.deco-sticker-photo-missing { display: block; width: 100%; height: 100%; }
+.sticker-tray-photos { margin-top: 0.6rem; }
+.sticker-tray-chip-add { font-size: 1.4rem; font-weight: 700; color: var(--color-muted); }
+
+.drops-card-gift { border-color: #b23a48 !important; background: #fdf0ef !important; }
+.drops-card-gift b { color: #8e2a37; }
+
+/* day 3 holiday cards and day 9 time capsule */
+.hc-in { display: block; width: 100%; box-sizing: border-box; margin-top: 0.5rem; border: 1.5px solid var(--color-line, #d9ccb2); border-radius: 12px; padding: 0.6rem 0.75rem; font: inherit; font-size: 16px; background: var(--color-card, #fff); color: inherit; }
+.hc-preview { display: block; width: 100%; max-width: 360px; margin: 0.8rem auto 0; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.hc-sw.hc-snowy { border-left: 10px solid #2f5680; } .hc-sw.hc-pine { border-left: 10px solid #2b5e4a; } .hc-sw.hc-cranberry { border-left: 10px solid #b23a48; } .hc-sw.hc-candles { border-left: 10px solid #2b356e; } .hc-sw.hc-confetti { border-left: 10px solid #e9b949; }
+.tc-photo { display: block; text-align: center; margin-top: 0.5rem; cursor: pointer; }
+.tc-list { list-style: none; padding: 0; margin: 0.9rem 0 0; display: grid; gap: 0.5rem; }
+.tc-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; border: 1.5px solid var(--color-line, #d9ccb2); border-radius: 14px; padding: 0.55rem 0.7rem; }
+.tc-cap.ready { border-color: #e9b949; box-shadow: 0 0 0 3px #f5dc8f55; }
+.tc-ic { font-size: 1.4rem; } .tc-t { flex: 1; min-width: 0; } .tc-t b { display: block; } .tc-t small { color: var(--color-muted); }
+.tc-open { flex-basis: 100%; background: var(--color-card, #fff); border-radius: 12px; padding: 0.6rem 0.75rem; animation: tcIn .5s ease; }
+.tc-open img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 0.5rem; }
+.tc-open p { white-space: pre-wrap; margin: 0 0 0.4rem; }
+@keyframes tcIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }

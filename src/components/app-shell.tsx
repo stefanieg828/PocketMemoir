@@ -7,6 +7,7 @@ import {
   verifyCheckoutSession,
 } from "@/lib/memoir/unlock-token";
 import { A2hsTip } from "@/components/a2hs-tip";
+import { PhotoStickerMaker } from "@/components/photo-sticker-maker";
 import { ComingMondayPeek } from "@/components/coming-monday-peek";
 import { MonthlyRecapCard } from "@/components/monthly-recap-card";
 import { OnThisDayCard } from "@/components/on-this-day-card";
@@ -16,7 +17,7 @@ import { startCloudBackup } from "@/lib/memoir/cloud-backup";
 import { BackupNudge } from "@/components/backup-nudge";
 import { HintLayer } from "@/components/hint-layer";
 import { WhatsNewCard } from "@/components/whats-new-card";
-import { DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
+import { CapsuleCard, DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
 import { TourOverlay } from "@/components/tour-overlay";
 import { LookPicker } from "@/components/look-picker";
 import { UnlockSheet } from "@/components/unlock-sheet";
@@ -227,6 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <>
             <DropsCard />
             <PinnedCard />
+            <CapsuleCard />
             <OnThisDayCard />
             <ComingMondayPeek />
             <MonthlyRecapCard />
@@ -255,6 +257,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <WinterSync />
       {!peeking ? <DropsSheet /> : null}
+      {!peeking ? <PhotoStickerMaker /> : null}
       {!peeking ? <WhatsNewCard /> : null}
       {!peeking ? <TourOverlay /> : null}
       {!peeking ? <UnlockSheet /> : null}

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 if (typeof window !== "undefined" && (import.meta.env.VITE_PREVIEW === "1" || import.meta.env.DEV)) {
   try {
+    // ?a2hs=1 brings the iPhone add to home screen tip back for a preview check.
+    if (new URLSearchParams(window.location.search).get("a2hs") === "1") window.localStorage.setItem("pocketmemoir.a2hsTipDismissed", "0");
     const seen = window.localStorage.getItem("pocketmemoir.tourSeen");
     if (seen !== "0") {
       if (seen !== "1") window.localStorage.setItem("pocketmemoir.tourSeen", "1");

@@ -6,6 +6,9 @@ import { PLAN_PAID_NAME, UNLOCK_PRICE_LABEL } from "@/lib/memoir/unlock";
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
 import { useStickerUi } from "@/lib/memoir/sticker-ui";
+import { usePhotoStickers } from "@/lib/memoir/photo-stickers";
+import { isDropOpen } from "@/lib/memoir/drops";
+import { usePhotoMakerUi } from "@/components/photo-sticker-maker";
 import { useMemoir } from "@/lib/memoir/store";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +41,9 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
   const [packId, setPackId] = useState(packs[0].id);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
   const locked = !pack.free && !unlocked;
+  const photoRows = usePhotoStickers((s) => s.rows);
+  const showMaker = usePhotoMakerUi((s) => s.show);
+  const photoOpen = isDropOpen("stickers", unlocked);
 
   if (peeking) return null;
 
@@ -107,7 +113,7 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
               <button type="button" className="sticker-cta" onClick={() => openUnlock(true)}>
                 unlock {PLAN_PAID_NAME} · {UNLOCK_PRICE_LABEL}
               </button>
-              <p className="sticker-tray-hint">new packs drop weekly · same one-time unlock as comic &amp; riso.</p>
+              <p className="sticker-tray-hint">new packs drop weekly with the same one-time unlock.</p>
               <RestoreLink />
             </div>
           ) : null}
@@ -132,6 +138,31 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
               </li>
             ))}
           </ul>
+          {photoOpen ? (
+            <div className="sticker-tray-photos">
+              <p className="sticker-tray-lede">my photo stickers</p>
+              <ul className="sticker-tray-grid" role="list">
+                {photoRows.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className={cn("sticker-tray-chip", armed === r.id && "sticker-tray-chip-armed")}
+                      aria-label={armed === r.id ? "Cancel placing photo sticker" : "Choose photo sticker, then tap the page"}
+                      aria-pressed={armed === r.id}
+                      onClick={() => toggleArm(r.id as StickerMarkId)}
+                    >
+                      <StickerMark mark={r.id as StickerMarkId} />
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button type="button" className="sticker-tray-chip sticker-tray-chip-add" aria-label="make a photo sticker" onClick={() => showMaker()}>
+                    +
+                  </button>
+                </li>
+              </ul>
+            </div>
+          ) : null}
           {count > 0 ? (
             <button type="button" className="sticker-tray-clear footer-link" onClick={() => clearPageStickers()}>
               clear stuck stickers

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { stickerById, type StickerMarkId } from "@/lib/memoir/stickers";
+import { isPhotoStickerId, usePhotoStickers } from "@/lib/memoir/photo-stickers";
 import { cn } from "@/lib/utils";
 
 /** Soft scrapbook SVG marks — layered fills, soft highlights, imperfect edges. */
@@ -13,7 +14,9 @@ export function StickerMark({
   title?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  const src = stickerById(mark)?.src;
+  const photo = isPhotoStickerId(mark);
+  const photoSrc = usePhotoStickers((s) => (photo ? s.rows.find((r) => r.id === mark)?.src : undefined));
+  const src = photo ? photoSrc : stickerById(mark)?.src;
   return (
     <span
       className={cn("deco-sticker-mark", `deco-sticker-${mark}`, className)}
@@ -21,7 +24,9 @@ export function StickerMark({
       title={title}
     >
       {src ? (
-        <img src={src} alt="" draggable={false} loading="lazy" decoding="async" className="deco-sticker-img" />
+        <img src={src} alt="" draggable={false} loading="lazy" decoding="async" className={cn("deco-sticker-img", photo && "deco-sticker-photo")} />
+      ) : photo ? (
+        <span className="deco-sticker-photo-missing" />
       ) : (
         renderMark(mark, uid)
       )}

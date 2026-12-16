@@ -11,22 +11,23 @@ export const DROP_DATES = [
   "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01",
 ] as const;
 
-export type DropKind = "cards" | "capsule" | "on-this-day" | "print" | "prompts" | "board-card" | "jar" | "checklist" | "winter" | "pin" | "holidays" | "recap";
+export type DropKind = "stickers" | "cards" | "capsule" | "on-this-day" | "print" | "prompts" | "board-card" | "jar" | "checklist" | "winter" | "pin" | "holidays" | "recap";
 
 /** built: false means it is on the calendar but not built yet (never opens). */
-export type Drop = { day: number; kind: DropKind; title: string; what: string; free: boolean; star?: boolean; built?: boolean };
+export type Drop = { day: number; kind: DropKind; title: string; what: string; free: boolean; star?: boolean; built?: boolean; bonus?: Drop };
 
 /** Final calendar from stefanie (2026-12-16 2:53 am): paid on odd days, free on even days. built: false is on the calendar but not built yet. */
 export const DROPS: readonly Drop[] = [
   { day: 1, kind: "print", title: "printable scrapbook", what: "print your whole shelf as keepsake pages, or save it as a pdf.", free: false, star: true },
   { day: 2, kind: "prompts", title: "holiday memory prompts", what: "little prompts to catch this season before it slips by. tap one to start a scrap.", free: true },
-  { day: 3, kind: "cards", title: "holiday cards", what: "make your own holiday card from your scraps and send it by text.", free: false, star: true, built: false },
+  { day: 3, kind: "cards", title: "holiday cards", what: "make your own holiday card from your scraps and send it by text.", free: false, star: true },
   { day: 4, kind: "board-card", title: "share a board", what: "turn a whole board into one pretty scrap card to share or save.", free: true },
-  { day: 5, kind: "jar", title: "memories jar", what: "a jar that fills up as you keep scraps. lift the lid and a memory tumbles out.", free: false, star: true },
+  { day: 5, kind: "jar", title: "memories jar", what: "a jar that fills up as you keep scraps. lift the lid and a memory tumbles out.", free: false, star: true,
+    bonus: { day: 5, kind: "winter", title: "winter look", what: "a free christmas bonus for everyone: frosty blues, pine green, cranberry, and a snowy paper texture for your boards.", free: true } },
   { day: 6, kind: "checklist", title: "cozy nights in", what: "a winter checklist scrap for slow nights at home. check things off all season.", free: true },
-  { day: 7, kind: "winter", title: "winter look", what: "frosty blues, pine green, cranberry, and a snowy paper texture for your boards.", free: false, star: true },
+  { day: 7, kind: "stickers", title: "photo sticker maker", what: "turn a photo of a person, a pet, or anything you love into a sticker. tap it to cut it out, or trace and erase by hand, then stick it on your pages.", free: false, star: true },
   { day: 8, kind: "pin", title: "pin a favorite", what: "pin one favorite scrap so it greets you at the top of your shelf.", free: true },
-  { day: 9, kind: "capsule", title: "time capsule", what: "seal a scrap for future you. it stays tucked away until the day you pick.", free: false, star: true, built: false },
+  { day: 9, kind: "capsule", title: "time capsule", what: "seal a note and a photo for future you. it stays tucked away until the day you pick.", free: false, star: true },
   { day: 10, kind: "on-this-day", title: "on this day", what: "an opt in nudge that brings back what you kept on this date in years past. it stays off unless you turn it on.", free: true, built: false },
   { day: 11, kind: "recap", title: "year in scraps 2026", what: "your 2026 in scraps: your busiest month, favorite board, firsts, and lasts, ready to share.", free: false, star: true },
   { day: 12, kind: "holidays", title: "your holidays", what: "pick the holidays you celebrate and get memory prompts for each one, all year.", free: true },
@@ -82,7 +83,11 @@ export function dropState(d: Drop, unlocked: boolean, today = dropToday()): Drop
 }
 
 export function dropFor(kind: DropKind): Drop {
-  return DROPS.find((d) => d.kind === kind)!;
+  for (const d of DROPS) {
+    if (d.kind === kind) return d;
+    if (d.bonus?.kind === kind) return d.bonus;
+  }
+  return DROPS[0]!;
 }
 
 export function isDropOpen(kind: DropKind, unlocked: boolean): boolean {

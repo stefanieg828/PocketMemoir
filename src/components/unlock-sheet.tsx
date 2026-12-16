@@ -86,7 +86,7 @@ export function UnlockSheet() {
     setUnlocked(true);
     setOpen(false);
     toast.success("you're unlocked", {
-      description: `${PLAN_PAID_NAME} — comic, riso & more boards are yours.`,
+      description: `${PLAN_PAID_NAME} is yours: more boards, sticker packs, and every paid drop.`,
     });
   }, [setOpen, setUnlocked]);
 
@@ -237,13 +237,12 @@ export function UnlockSheet() {
           </p>
           <Dialog.Title className="unlock-sheet-title">unlock {PLAN_PAID_NAME}</Dialog.Title>
           <Dialog.Description className="unlock-sheet-body">
-            one-time {priceLabel}. {PLAN_FREE_NAME} keeps soft storybook free — {PLAN_PAID_NAME} unlocks
-            comic &amp; riso looks, more boards you can customize, colors, hide &amp; reorder, weekly new sticker
-            packs, and a little idea inbox for sticker &amp; scrap ideas.
+            one-time {priceLabel}. every look is free. {PLAN_PAID_NAME} adds more boards you can customize,
+            colors, hide and reorder, weekly new sticker packs, and a little idea inbox for sticker and scrap ideas.
           </Dialog.Description>
 
           <ul className="unlock-sheet-perks" aria-label="What you get">
-            <li>comic &amp; risograph looks</li>
+            <li>weekly new sticker packs</li>
             <li>more boards, presets &amp; customs</li>
             <li>hide, reorder &amp; vibe colors</li>
             <li>a little idea inbox for sticker &amp; scrap ideas</li>
