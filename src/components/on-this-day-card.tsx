@@ -17,6 +17,7 @@ import { previewNowMs } from "@/lib/memoir/preview-clock";
 import { useMemoir } from "@/lib/memoir/store";
 import { stickerLabelForEntry } from "@/lib/memoir/categories";
 import { useViewCategories } from "@/lib/memoir/use-view";
+import { useMemoryPref } from "@/lib/memoir/memory-prefs";
 
 function todayKey(now: number): string {
   return localDayKey(new Date(now));
@@ -36,6 +37,7 @@ export function OnThisDayCard() {
   const now = previewNowMs();
   const today = todayKey(now);
   const [dismissed, setDismissed] = useState<string[] | null>(null);
+  const optedIn = useMemoryPref("onThisDay");
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -48,6 +50,7 @@ export function OnThisDayCard() {
   }, [hasHydrated, today]);
 
   if (peeking || !hasHydrated || !tourSeen || dismissed == null) return null;
+  if (!optedIn) return null;
   const memory = findOnThisDay(entries, today, dismissed);
   if (!memory) return null;
 

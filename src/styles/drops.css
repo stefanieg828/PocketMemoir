@@ -225,3 +225,24 @@ html[data-winter="1"] .wm-story::before { filter: hue-rotate(160deg) saturate(0.
 .tc-open img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 0.5rem; }
 .tc-open p { white-space: pre-wrap; margin: 0 0 0.4rem; }
 @keyframes tcIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* gift card plus a small link to the drops calendar */
+.drops-card-split { flex-wrap: wrap; row-gap: 0.25rem; }
+.drops-card-main { display: flex; align-items: center; gap: 0.7rem; flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.drops-card-all { flex: none; margin-left: auto; border: 0; background: none; padding: 0.2rem 0 0.1rem; font: inherit; font-size: 0.85rem; color: var(--color-muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* day 10 monthly free sticker pack */
+.fp-list { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.6rem; }
+.fp-pack { border: 1.5px solid var(--color-line, #d9ccb2); border-radius: 14px; padding: 0.6rem 0.7rem; }
+.fp-name { font-weight: 600; margin: 0 0 0.4rem; }
+.fp-marks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.3rem; margin-bottom: 0.5rem; }
+.fp-marks > * { aspect-ratio: 1; }
+.fp-next { font-weight: 600; }
+/* memory pop-up settings */
+.memory-prefs { margin-top: 0.9rem; }
+.memory-prefs-title { font-weight: 600; margin: 0 0 0.3rem; }
+.memory-pref-row { display: flex; align-items: center; gap: 0.8rem; padding: 0.45rem 0; cursor: pointer; }
+.memory-pref-row span { flex: 1; min-width: 0; }
+.memory-pref-row b { display: block; font-weight: 600; }
+.memory-pref-row small { display: block; color: var(--color-muted); font-size: 0.85rem; }
+.memory-pref-row input { width: 44px; height: 26px; accent-color: var(--color-sage); flex: none; }

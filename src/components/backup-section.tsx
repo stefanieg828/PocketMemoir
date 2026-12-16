@@ -40,6 +40,7 @@ import { LOOK_SKINS } from "@/lib/memoir/looks";
 import { usePickerUi } from "@/lib/memoir/picker-ui";
 import { isStarterShelf, normalizeStoredEntry, useMemoir } from "@/lib/memoir/store";
 import { A2hsSettingsHint } from "@/components/a2hs-tip";
+import { MemorySettings } from "@/components/memory-settings";
 import { PrivacyNote } from "@/components/privacy-note";
 import { CloudBackupBlock } from "@/components/cloud-backup";
 import { adoptBackupCode, useCloudBackup } from "@/lib/memoir/cloud-backup";
@@ -282,6 +283,7 @@ export function BackupSection() {
         Already unlocked on another device? Restore a backup.
       </p>
       <A2hsSettingsHint />
+      <MemorySettings />
       {error ? (
         <p className="backup-error" role="alert">
           {error}

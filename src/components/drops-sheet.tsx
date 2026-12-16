@@ -44,6 +44,8 @@ import { GIFT_API, openGiftSheet } from "@/lib/memoir/gift";
 import { CARD_DESIGNS, GREETINGS, renderHolidayCard, type CardDesign } from "@/lib/memoir/holiday-card";
 import { addDays, deleteCapsule, localToday, openCapsule, sealCapsule, useCapsules } from "@/lib/memoir/capsules";
 import { compressPhoto } from "@/lib/memoir/photos";
+import { monthKey, nextMonthName, packsOfMonth, pickFreePack, thisMonthName, useFreePackPicks } from "@/lib/memoir/free-pack";
+import { previewNowMs } from "@/lib/memoir/preview-clock";
 
 export const useDropsUi = create<{ open: boolean; day: number | null; show: (day?: number | null) => void; close: () => void }>((set) => ({
   open: false,
@@ -111,21 +113,26 @@ export function DropsCard() {
   if (!unlocked && live && today <= "2027-01-01" && (live.state === "open" || live.state === "soldout")) {
     const open = live.state === "open" && live.code;
     return (
-      <button
-        type="button"
-        className={"drops-card on-cork" + (open ? " drops-card-gift" : "")}
-        onClick={() => (open ? openGiftSheet(live.code) : show(cur && dropDate(cur) === today ? cur.day : null))}
-      >
-        <span className="drops-card-g" aria-hidden="true">{"\u{1F381}"}</span>
-        <span className="drops-card-t">
-          <b>{open ? "free big scraps forever \u00B7 code " + live.code : "today\u2019s gifts are all claimed"}</b>
-          <small>
-            {open
-              ? live.left + " of " + live.cap + " left " + (live.extended ? "from day 1" : "today") + " \u00B7 tap to claim yours"
-              : "come back tomorrow for a new code. tap to see today\u2019s drop."}
-          </small>
-        </span>
-      </button>
+      <div className={"drops-card on-cork drops-card-split" + (open ? " drops-card-gift" : "")}>
+        <button
+          type="button"
+          className="drops-card-main"
+          onClick={() => (open ? openGiftSheet(live.code) : show(cur && dropDate(cur) === today ? cur.day : null))}
+        >
+          <span className="drops-card-g" aria-hidden="true">{"\u{1F381}"}</span>
+          <span className="drops-card-t">
+            <b>{open ? "free big scraps forever \u00B7 code " + live.code : "today\u2019s gifts are all claimed"}</b>
+            <small>
+              {open
+                ? live.left + " of " + live.cap + " left " + (live.extended ? "from day 1" : "today") + " \u00B7 tap to claim yours"
+                : "come back tomorrow for a new code. tap to see today\u2019s drop."}
+            </small>
+          </span>
+        </button>
+        <button type="button" className="drops-card-all" onClick={() => show(null)}>
+          see all 12 days
+        </button>
+      </div>
     );
   }
   const fresh = cur && dropDate(cur) === today;
@@ -607,6 +614,58 @@ function CapsulePanel() {
   );
 }
 
+
+const FP_HIDE = "pocketmemoir.freePackCardHidden";
+/** Shelf card for the day 10 monthly free sticker pack (free users, once the drop opens). */
+export function FreePackCard() {
+  const hasHydrated = useMemoir((s) => s.hasHydrated);
+  const unlocked = useMemoir((s) => s.unlocked);
+  const peeking = useIsPeeking();
+  const show = useDropsUi((s) => s.show);
+  const picks = useFreePackPicks();
+  const now = previewNowMs();
+  const m = monthKey(now);
+  const [hidden, setHidden] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setHidden(localStorage.getItem(FP_HIDE));
+    } catch {
+      setHidden(null);
+    }
+  }, [picks]);
+  if (!hasHydrated || peeking || unlocked || !isDropOpen("free-pack", unlocked)) return null;
+  const mine = picks[m];
+  if (hidden === m + (mine ? ":picked" : ":open")) return null;
+  if (!mine && !packsOfMonth(now).length) return null;
+  return (
+    <div className="drops-card on-cork fp-card">
+      <button type="button" className="drops-card-main" onClick={() => show(10)}>
+        <span className="drops-card-g" aria-hidden="true">{"\u2728"}</span>
+        <span className="drops-card-t">
+          <b>{mine ? "your free pack is yours to keep" : "pick your free pack this month"}</b>
+          <small>{mine ? "next free pick in " + nextMonthName(now) : "one of " + thisMonthName(now) + "\u2019s new sticker packs, free"}</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="backup-nudge-x"
+        aria-label="hide this card"
+        onClick={() => {
+          const v = m + (mine ? ":picked" : ":open");
+          setHidden(v);
+          try {
+            localStorage.setItem(FP_HIDE, v);
+          } catch {
+            /* ignore */
+          }
+        }}
+      >
+        <X className="size-4" strokeWidth={2.4} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 /** Shelf nudge when a time capsule is ready. */
 export function CapsuleCard() {
   const caps = useCapsules();
@@ -620,6 +679,55 @@ export function CapsuleCard() {
       <span className="drops-card-g" aria-hidden="true">{"\u2728"}</span>
       <span className="drops-card-t"><b>a time capsule is ready</b><small>{ready[0]!.title} is ready to open. tap to see it.</small></span>
     </button>
+  );
+}
+
+function FreePackPanel() {
+  const picks = useFreePackPicks();
+  const unlocked = useMemoir((s) => s.unlocked);
+  const now = previewNowMs();
+  const m = monthKey(now);
+  const mine = picks[m];
+  const packs = packsOfMonth(now);
+  const minePack = mine ? packs.find((p) => p.id === mine) : undefined;
+  if (unlocked) {
+    return <p className="drop-sub">you have big scraps, so every sticker pack is already yours. this free monthly pick is for everyone, and it never takes anything away.</p>;
+  }
+  if (mine) {
+    return (
+      <div className="fp-panel">
+        <p className="drop-sub">{"\u{1F389}"} {minePack ? minePack.name : "your pick"} is yours to keep. find it in your stickers tray.</p>
+        <p className="drop-sub fp-next">next free pick in {nextMonthName(now)}</p>
+      </div>
+    );
+  }
+  if (!packs.length) return <p className="drop-sub">no new packs have dropped yet this month. check back soon!</p>;
+  return (
+    <div className="fp-panel">
+      <p className="drop-sub">pick your free pack this month. choose one of {thisMonthName(now)}{"\u2019s"} new packs, and it stays yours.</p>
+      <ul className="fp-list">
+        {packs.map((p) => (
+          <li key={p.id} className="fp-pack">
+            <p className="fp-name">{p.name}</p>
+            <div className="fp-marks">
+              {p.stickers.slice(0, 6).map((st) => (
+                <StickerMark key={st.id} mark={st.mark} />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="drop-btn"
+              onClick={() => {
+                if (!window.confirm("pick " + p.name + " as your free pack for " + thisMonthName(now) + "? you can pick again next month.")) return;
+                if (pickFreePack(p.id, now)) toast(p.name + " is yours!");
+              }}
+            >
+              pick this pack
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -645,6 +753,8 @@ function DropBody({ d, close }: { d: Drop; close: () => void }) {
       return <CardsPanel />;
     case "capsule":
       return <CapsulePanel />;
+    case "free-pack":
+      return <FreePackPanel />;
     case "pin":
       return <PinPanel />;
     case "recap":

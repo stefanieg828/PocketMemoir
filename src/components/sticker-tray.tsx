@@ -7,6 +7,7 @@ import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
 import { useStickerUi } from "@/lib/memoir/sticker-ui";
 import { usePhotoStickers } from "@/lib/memoir/photo-stickers";
+import { useFreePackPicks } from "@/lib/memoir/free-pack";
 import { isDropOpen } from "@/lib/memoir/drops";
 import { usePhotoMakerUi } from "@/components/photo-sticker-maker";
 import { useMemoir } from "@/lib/memoir/store";
@@ -40,7 +41,9 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
   const packs = releasedStickerPacks();
   const [packId, setPackId] = useState(packs[0].id);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const locked = !pack.free && !unlocked;
+  const picks = useFreePackPicks();
+  const picked = Object.values(picks).includes(pack.id);
+  const locked = !pack.free && !unlocked && !picked;
   const photoRows = usePhotoStickers((s) => s.rows);
   const showMaker = usePhotoMakerUi((s) => s.show);
   const photoOpen = isDropOpen("stickers", unlocked);
@@ -103,7 +106,7 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
                   }}
                 >
                   {p.name}
-                  {!p.free && !unlocked ? <span aria-hidden="true"> 🔒</span> : null}
+                  {!p.free && !unlocked && !Object.values(picks).includes(p.id) ? <span aria-hidden="true"> 🔒</span> : null}
                 </button>
               ))}
             </div>

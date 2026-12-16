@@ -11,7 +11,7 @@ export const DROP_DATES = [
   "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01",
 ] as const;
 
-export type DropKind = "stickers" | "cards" | "capsule" | "on-this-day" | "print" | "prompts" | "board-card" | "jar" | "checklist" | "winter" | "pin" | "holidays" | "recap";
+export type DropKind = "free-pack" | "stickers" | "cards" | "capsule" | "on-this-day" | "print" | "prompts" | "board-card" | "jar" | "checklist" | "winter" | "pin" | "holidays" | "recap";
 
 /** built: false means it is on the calendar but not built yet (never opens). */
 export type Drop = { day: number; kind: DropKind; title: string; what: string; free: boolean; star?: boolean; built?: boolean; bonus?: Drop };
@@ -28,7 +28,7 @@ export const DROPS: readonly Drop[] = [
   { day: 7, kind: "stickers", title: "photo sticker maker", what: "turn a photo of a person, a pet, or anything you love into a sticker. tap it to cut it out, or trace and erase by hand, then stick it on your pages.", free: false, star: true },
   { day: 8, kind: "pin", title: "pin a favorite", what: "pin one favorite scrap so it greets you at the top of your shelf.", free: true },
   { day: 9, kind: "capsule", title: "time capsule", what: "seal a note and a photo for future you. it stays tucked away until the day you pick.", free: false, star: true },
-  { day: 10, kind: "on-this-day", title: "on this day", what: "an opt in nudge that brings back what you kept on this date in years past. it stays off unless you turn it on.", free: true, built: false },
+  { day: 10, kind: "free-pack", title: "monthly free sticker pack", what: "once a month, pick one free sticker pack from this month\u2019s new packs. it\u2019s yours to keep.", free: true },
   { day: 11, kind: "recap", title: "year in scraps 2026", what: "your 2026 in scraps: your busiest month, favorite board, firsts, and lasts, ready to share.", free: false, star: true },
   { day: 12, kind: "holidays", title: "your holidays", what: "pick the holidays you celebrate and get memory prompts for each one, all year.", free: true },
 ];

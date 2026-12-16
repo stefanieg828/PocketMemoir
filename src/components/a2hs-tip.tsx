@@ -59,11 +59,18 @@ export function A2hsTip() {
     typeof window !== "undefined" &&
     (window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
       Math.min(window.innerWidth, window.innerHeight) < 520);
-  // iPhone only (dec 2026): a small, dismissible share then add to home screen tip.
-  // Android already gets the Play app, and desktop doesn't need a nudge.
+  // iPhone only (dec 2026): the small, dismissible share then add to home screen tip shows on iPhone.
+  // Android keeps its Google Play badge card, and the other install nudges stay as they were.
   const iphone = ios && typeof navigator !== "undefined" && /iPhone|iPod/i.test(navigator.userAgent);
-  void android; void canPrompt; void touchy;
-  const mode = (iphone ? "ios" : null) as "ios" | "play" | "prompt" | "menu" | null;
+  const mode: "ios" | "play" | "prompt" | "menu" | null = ios
+    ? (iphone ? "ios" : null)
+    : android
+      ? "play"
+      : canPrompt
+        ? "prompt"
+        : touchy
+          ? "menu"
+          : null;
 
   if (!mode) return null;
 

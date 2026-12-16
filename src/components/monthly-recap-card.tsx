@@ -14,6 +14,7 @@ import {
 } from "@/lib/memoir/monthly-recap";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
 import { previewNowMs } from "@/lib/memoir/preview-clock";
+import { useMemoryPref } from "@/lib/memoir/memory-prefs";
 import { useMemoir } from "@/lib/memoir/store";
 import { useViewCategories } from "@/lib/memoir/use-view";
 
@@ -37,6 +38,8 @@ export function MonthlyRecapCard() {
     }
   }, [hasHydrated]);
 
+  const optedIn = useMemoryPref("monthlyRecap");
+  if (!optedIn) return null;
   if (peeking || !hasHydrated || !tourSeen || seen === undefined) return null;
   if (!shouldOfferMonthlyRecap(today, seen)) return null;
   const recap = previousMonthRecap(entries, today);

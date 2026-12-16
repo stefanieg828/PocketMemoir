@@ -17,7 +17,7 @@ import { startCloudBackup } from "@/lib/memoir/cloud-backup";
 import { BackupNudge } from "@/components/backup-nudge";
 import { HintLayer } from "@/components/hint-layer";
 import { WhatsNewCard } from "@/components/whats-new-card";
-import { CapsuleCard, DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
+import { FreePackCard, CapsuleCard, DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
 import { TourOverlay } from "@/components/tour-overlay";
 import { LookPicker } from "@/components/look-picker";
 import { UnlockSheet } from "@/components/unlock-sheet";
@@ -229,6 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <DropsCard />
             <PinnedCard />
             <CapsuleCard />
+            <FreePackCard />
             <OnThisDayCard />
             <ComingMondayPeek />
             <MonthlyRecapCard />
