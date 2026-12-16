@@ -18,6 +18,7 @@ import { BackupNudge } from "@/components/backup-nudge";
 import { HintLayer } from "@/components/hint-layer";
 import { WhatsNewCard } from "@/components/whats-new-card";
 import { FreePackCard, CapsuleCard, DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
+import { DropsPopup } from "@/components/drops-popup";
 import { TourOverlay } from "@/components/tour-overlay";
 import { LookPicker } from "@/components/look-picker";
 import { UnlockSheet } from "@/components/unlock-sheet";
@@ -258,6 +259,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <WinterSync />
       {!peeking ? <DropsSheet /> : null}
+      {!peeking ? <DropsPopup /> : null}
       {!peeking ? <PhotoStickerMaker /> : null}
       {!peeking ? <WhatsNewCard /> : null}
       {!peeking ? <TourOverlay /> : null}
