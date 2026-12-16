@@ -85,12 +85,17 @@ export function verifyCheckoutSession(sessionId: string) {
   return callApi(`/verify?session_id=${encodeURIComponent(sessionId)}`);
 }
 
-export function restorePurchaseByEmail(email: string) {
-  return callApi(`/restore`, {
+export async function restorePurchaseByEmail(email: string): Promise<UnlockApiResult> {
+  const res = await callApi(`/restore`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
   });
+  if (res.ok) return res;
+  // No purchase found? It may be a 12 days of gifts claim.
+  const { restoreGiftByEmail } = await import("@/lib/memoir/gift");
+  const gift = await restoreGiftByEmail(email);
+  return gift ? { ok: true, token: gift.token, email } : res;
 }
 
 /** Read Stripe's success redirect: ?unlock=success&session_id=cs_… */

@@ -29,6 +29,7 @@ import { applyReadingToDocument } from "@/lib/memoir/reading";
 import { useIsPeeking, usePeekSession } from "@/lib/memoir/peek-session";
 import { usePickerUi } from "@/lib/memoir/picker-ui";
 import { useMemoir } from "@/lib/memoir/store";
+import { startGifts } from "@/lib/memoir/gift";
 import {
   consumePreviewUnlockFlag,
   readUnlockSuccessFromUrl,
@@ -160,6 +161,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [hasHydrated, unlocked, unlockEmail, setUnlockToken]);
+
+  // 12 days of gifts: claim sheet + ?gift=CODE links.
+  useEffect(() => {
+    if (hasHydrated) startGifts();
+  }, [hasHydrated]);
 
   // Play Billing restore (TWA Digital Goods) — same setUnlocked(true) as Stripe.
   useEffect(() => {

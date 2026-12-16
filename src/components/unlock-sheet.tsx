@@ -33,6 +33,7 @@ import {
 } from "@/lib/memoir/unlock";
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { restorePurchaseByEmail } from "@/lib/memoir/unlock-token";
+import { openGiftSheet } from "@/lib/memoir/gift";
 
 const DEBUG_KEY = "pm.debugBilling";
 
@@ -290,6 +291,19 @@ export function UnlockSheet() {
             </Dialog.Close>
           </div>
 
+          <p className="unlock-sheet-soon-hint unlock-gift-row">
+            have a gift code?{" "}
+            <button
+              type="button"
+              className="restore-link unlock-gift-open"
+              onClick={() => {
+                setOpen(false);
+                openGiftSheet();
+              }}
+            >
+              use it here
+            </button>
+          </p>
           {!preferPlay ? <RestorePurchase /> : null}
           <p className="unlock-sheet-soon-hint unlock-sheet-status" role="status" aria-live="polite">
             {preferPlay && probing && !busy && !note ? "checking google play…" : shownNote}
