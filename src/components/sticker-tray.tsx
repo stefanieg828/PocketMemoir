@@ -2,12 +2,12 @@ import { useState } from "react";
 import { RestoreLink } from "@/components/restore-link";
 import { StickerMark } from "@/components/sticker-mark";
 import { releasedStickerPacks, type StickerMarkId } from "@/lib/memoir/stickers";
+import { previewNowMs } from "@/lib/memoir/preview-clock";
 import { PLAN_PAID_NAME, UNLOCK_PRICE_LABEL } from "@/lib/memoir/unlock";
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { useIsPeeking } from "@/lib/memoir/peek-session";
 import { useStickerUi } from "@/lib/memoir/sticker-ui";
 import { usePhotoStickers } from "@/lib/memoir/photo-stickers";
-import { useFreePackPicks } from "@/lib/memoir/free-pack";
 import { isDropOpen } from "@/lib/memoir/drops";
 import { usePhotoMakerUi } from "@/components/photo-sticker-maker";
 import { useMemoir } from "@/lib/memoir/store";
@@ -38,12 +38,10 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
   const disarm = useStickerUi((s) => s.disarm);
   const openUnlock = useUnlockUi((s) => s.setOpen);
   const [open, setOpen] = useState(defaultOpen ?? !compact);
-  const packs = releasedStickerPacks();
+  const packs = releasedStickerPacks(previewNowMs());
   const [packId, setPackId] = useState(packs[0].id);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const picks = useFreePackPicks();
-  const picked = Object.values(picks).includes(pack.id);
-  const locked = !pack.free && !unlocked && !picked;
+  const locked = !pack.free && !unlocked;
   const photoRows = usePhotoStickers((s) => s.rows);
   const showMaker = usePhotoMakerUi((s) => s.show);
   const photoOpen = isDropOpen("stickers", unlocked);
@@ -106,7 +104,7 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
                   }}
                 >
                   {p.name}
-                  {!p.free && !unlocked && !Object.values(picks).includes(p.id) ? <span aria-hidden="true"> 🔒</span> : null}
+                  {p.bonus ? <span className="sticker-tray-bonus"> bonus</span> : !p.free && !unlocked ? <span aria-hidden="true"> 🔒</span> : null}
                 </button>
               ))}
             </div>
@@ -118,6 +116,12 @@ export function StickerTray({ compact = false, defaultOpen, className, onStuck }
               </button>
               <p className="sticker-tray-hint">new packs drop weekly with the same one-time unlock.</p>
               <RestoreLink />
+            </div>
+          ) : null}
+          {pack.placeholder ? (
+            <div className="sticker-tray-placeholder" role="note">
+              <b>{"\u2728"} bonus pack of the month</b>
+              <span>placeholder slot. the stickers arrive once the theme is picked.</span>
             </div>
           ) : null}
           <ul className={cn("sticker-tray-grid", locked && "sticker-tray-grid-locked")} role="list">

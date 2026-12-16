@@ -44,8 +44,9 @@ import { GIFT_API, openGiftSheet } from "@/lib/memoir/gift";
 import { CARD_DESIGNS, GREETINGS, renderHolidayCard, type CardDesign } from "@/lib/memoir/holiday-card";
 import { addDays, deleteCapsule, localToday, openCapsule, sealCapsule, useCapsules } from "@/lib/memoir/capsules";
 import { compressPhoto } from "@/lib/memoir/photos";
-import { monthKey, nextMonthName, packsOfMonth, pickFreePack, thisMonthName, useFreePackPicks } from "@/lib/memoir/free-pack";
+import { bonusMonthName, currentBonusPack, markBonusSeen, useBonusSeen } from "@/lib/memoir/bonus-pack";
 import { previewNowMs } from "@/lib/memoir/preview-clock";
+import { markDropSeen } from "@/lib/memoir/drops-seen";
 
 export const useDropsUi = create<{ open: boolean; day: number | null; show: (day?: number | null) => void; close: () => void }>((set) => ({
   open: false,
@@ -615,51 +616,25 @@ function CapsulePanel() {
 }
 
 
-const FP_HIDE = "pocketmemoir.freePackCardHidden";
-/** Shelf card for the day 10 monthly free sticker pack (free users, once the drop opens). */
+/** Shelf card for the bonus pack of the month (day 10 launch), shown to everyone until dismissed. */
 export function FreePackCard() {
   const hasHydrated = useMemoir((s) => s.hasHydrated);
   const unlocked = useMemoir((s) => s.unlocked);
   const peeking = useIsPeeking();
   const show = useDropsUi((s) => s.show);
-  const picks = useFreePackPicks();
-  const now = previewNowMs();
-  const m = monthKey(now);
-  const [hidden, setHidden] = useState<string | null>(null);
-  useEffect(() => {
-    try {
-      setHidden(localStorage.getItem(FP_HIDE));
-    } catch {
-      setHidden(null);
-    }
-  }, [picks]);
-  if (!hasHydrated || peeking || unlocked || !isDropOpen("free-pack", unlocked)) return null;
-  const mine = picks[m];
-  if (hidden === m + (mine ? ":picked" : ":open")) return null;
-  if (!mine && !packsOfMonth(now).length) return null;
+  const pack = currentBonusPack(previewNowMs());
+  const seen = useBonusSeen(pack?.id);
+  if (!hasHydrated || peeking || !pack || seen || !isDropOpen("free-pack", unlocked)) return null;
   return (
-    <div className="drops-card on-cork fp-card">
-      <button type="button" className="drops-card-main" onClick={() => show(10)}>
+    <div className="drops-card on-cork fp-card bonus-card">
+      <button type="button" className="drops-card-main" onClick={() => { markBonusSeen(pack.id); show(10); }}>
         <span className="drops-card-g" aria-hidden="true">{"\u2728"}</span>
         <span className="drops-card-t">
-          <b>{mine ? "your free pack is yours to keep" : "pick your free pack this month"}</b>
-          <small>{mine ? "next free pick in " + nextMonthName(now) : "one of " + thisMonthName(now) + "\u2019s new sticker packs, free"}</small>
+          <b>bonus sticker pack of the month</b>
+          <small>free for everyone {"\u00B7"} a new bonus pack each month {"\u00B7"} tap to see it</small>
         </span>
       </button>
-      <button
-        type="button"
-        className="backup-nudge-x"
-        aria-label="hide this card"
-        onClick={() => {
-          const v = m + (mine ? ":picked" : ":open");
-          setHidden(v);
-          try {
-            localStorage.setItem(FP_HIDE, v);
-          } catch {
-            /* ignore */
-          }
-        }}
-      >
+      <button type="button" className="backup-nudge-x" aria-label="hide this card" onClick={() => markBonusSeen(pack.id)}>
         <X className="size-4" strokeWidth={2.4} aria-hidden="true" />
       </button>
     </div>
@@ -682,51 +657,76 @@ export function CapsuleCard() {
   );
 }
 
-function FreePackPanel() {
-  const picks = useFreePackPicks();
+function SuggestSticker() {
   const unlocked = useMemoir((s) => s.unlocked);
-  const now = previewNowMs();
-  const m = monthKey(now);
-  const mine = picks[m];
-  const packs = packsOfMonth(now);
-  const minePack = mine ? packs.find((p) => p.id === mine) : undefined;
-  if (unlocked) {
-    return <p className="drop-sub">you have big scraps, so every sticker pack is already yours. this free monthly pick is for everyone, and it never takes anything away.</p>;
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (!unlocked) {
+    return <p className="suggest-free">got a sticker idea? suggesting stickers comes with big scraps.</p>;
   }
-  if (mine) {
-    return (
-      <div className="fp-panel">
-        <p className="drop-sub">{"\u{1F389}"} {minePack ? minePack.name : "your pick"} is yours to keep. find it in your stickers tray.</p>
-        <p className="drop-sub fp-next">next free pick in {nextMonthName(now)}</p>
-      </div>
-    );
-  }
-  if (!packs.length) return <p className="drop-sub">no new packs have dropped yet this month. check back soon!</p>;
+  const sentCount = () => {
+    try { const log: number[] = JSON.parse(localStorage.getItem("pocketmemoir.suggestLog") || "[]"); return log.filter((x) => x > Date.now() - 864e5).length; } catch { return 0; }
+  };
+  const send = async () => {
+    const t = text.trim().slice(0, 140);
+    if (t.length < 2) { setMsg("type your sticker idea first."); return; }
+    if (sentCount() >= 3) { setMsg("thank you! that's a few ideas for today. send more tomorrow."); return; }
+    setBusy(true);
+    try {
+      const r = await fetch(GIFT_API + "/sticker-suggestions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        try {
+          let log: number[] = JSON.parse(localStorage.getItem("pocketmemoir.suggestLog") || "[]");
+          log = (Array.isArray(log) ? log : []).filter((x) => x > Date.now() - 864e5);
+          localStorage.setItem("pocketmemoir.suggestLog", JSON.stringify([...log, Date.now()]));
+        } catch { /* ignore */ }
+        setSent(true); setText("");
+      } else setMsg(j.error || "that didn't go through. try again in a bit.");
+    } catch { setMsg("that didn't go through. check your connection and try again."); }
+    setBusy(false);
+  };
+  return (
+    <div className="suggest-box">
+      <p className="drops-kicker">{"\u{1F4A1}"} suggest a sticker</p>
+      {sent ? (
+        <>
+          <p className="suggest-thanks">thank you! your idea is tucked away. we read every one when we pick next month's bonus pack. {"\u2764\uFE0F"}</p>
+          {sentCount() < 3 ? <button type="button" className="drop-btn" onClick={() => { setSent(false); setMsg(""); }}>suggest another</button> : null}
+        </>
+      ) : (
+        <>
+          <label className="drop-sub" htmlFor="suggest-sticker">what sticker would you love to see in a bonus pack?</label>
+          <textarea id="suggest-sticker" maxLength={140} rows={2} value={text} onChange={(e) => { setText(e.target.value.slice(0, 140)); setMsg(""); }} placeholder="a sleepy cat in a mitten" />
+          <div className="suggest-row">
+            <span className="suggest-count">{text.length}/140</span>
+            <button type="button" className="drop-btn" disabled={busy} onClick={send}>{busy ? "sending\u2026" : "send my idea"}</button>
+          </div>
+          {msg ? <p className="drop-sub" role="status">{msg}</p> : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+function FreePackPanel() {
+  const pack = currentBonusPack(previewNowMs());
+  if (!pack) return <p className="drop-sub">the first bonus pack arrives soon.</p>;
   return (
     <div className="fp-panel">
-      <p className="drop-sub">pick your free pack this month. choose one of {thisMonthName(now)}{"\u2019s"} new packs, and it stays yours.</p>
-      <ul className="fp-list">
-        {packs.map((p) => (
-          <li key={p.id} className="fp-pack">
-            <p className="fp-name">{p.name}</p>
-            <div className="fp-marks">
-              {p.stickers.slice(0, 6).map((st) => (
-                <StickerMark key={st.id} mark={st.mark} />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="drop-btn"
-              onClick={() => {
-                if (!window.confirm("pick " + p.name + " as your free pack for " + thisMonthName(now) + "? you can pick again next month.")) return;
-                if (pickFreePack(p.id, now)) toast(p.name + " is yours!");
-              }}
-            >
-              pick this pack
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="bonus-slot">
+        <p className="drops-kicker">{"\u2728"} bonus pack of the month {"\u00B7"} {bonusMonthName(pack)} {"\u00B7"} free for everyone</p>
+        <p className="fp-name">{pack.name}</p>
+        {pack.placeholder ? (
+          <p className="drop-sub">placeholder slot. the stickers arrive once the theme is picked.</p>
+        ) : (
+          <div className="fp-marks">{pack.stickers.slice(0, pack.bonus ? 12 : 6).map((st) => (<StickerMark key={st.id} mark={st.mark} />))}</div>
+        )}
+      </div>
+      <p className="drop-sub">find it in your stickers tray, on the bonus tab. a new bonus pack comes each month.</p>
+      <SuggestSticker />
     </div>
   );
 }
@@ -772,6 +772,10 @@ export function DropsSheet() {
   const unlocked = useMemoir((s) => s.unlocked);
   const openUnlock = useUnlockUi((s) => s.setOpen);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open && day != null) markDropSeen(day);
+  }, [open, day]);
 
   useEffect(() => {
     if (!open) return;

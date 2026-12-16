@@ -34,6 +34,7 @@ import {
 import { useUnlockUi } from "@/lib/memoir/unlock-ui";
 import { restorePurchaseByEmail } from "@/lib/memoir/unlock-token";
 import { openGiftSheet } from "@/lib/memoir/gift";
+import { DROP_DATES, dropToday } from "@/lib/memoir/drops";
 
 const DEBUG_KEY = "pm.debugBilling";
 
@@ -290,19 +291,21 @@ export function UnlockSheet() {
             </Dialog.Close>
           </div>
 
-          <p className="unlock-sheet-soon-hint unlock-gift-row">
-            have a gift code?{" "}
-            <button
-              type="button"
-              className="restore-link unlock-gift-open"
-              onClick={() => {
-                setOpen(false);
-                openGiftSheet();
-              }}
-            >
-              use it here
-            </button>
-          </p>
+          {dropToday() >= DROP_DATES[0] ? (
+            <p className="unlock-sheet-soon-hint unlock-gift-row">
+              have a gift code?{" "}
+              <button
+                type="button"
+                className="restore-link unlock-gift-open"
+                onClick={() => {
+                  setOpen(false);
+                  openGiftSheet();
+                }}
+              >
+                use it here
+              </button>
+            </p>
+          ) : null}
           {!preferPlay ? <RestorePurchase /> : null}
           <p className="unlock-sheet-soon-hint unlock-sheet-status" role="status" aria-live="polite">
             {preferPlay && probing && !busy && !note ? "checking google play…" : shownNote}

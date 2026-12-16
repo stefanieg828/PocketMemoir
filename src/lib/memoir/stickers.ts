@@ -32,6 +32,7 @@ export type StickerMarkId =
   | FirstFrostStickerId
   | FiresideNestStickerId
   | SnowDayStickerId
+  | FamousArtStickerId
   | PhotoStickerId;
 
 /** Photo stickers the user cut out (day 7 drop). Images live in IndexedDB. */
@@ -262,6 +263,9 @@ export const SNOW_DAY_IDS = [
 export type SnowDayStickerId = (typeof SNOW_DAY_IDS)[number];
 
 
+/** Site base for sticker art ("" on the live site, "/pocketmemoir-preview" on the preview). */
+const STICKER_BASE = (import.meta.env?.BASE_URL || "/").replace(/\/$/, "");
+
 export type StickerMark = {
   id: StickerMarkId;
   name: string;
@@ -275,6 +279,13 @@ export type StickerPack = {
   id: string;
   name: string;
   free: boolean;
+  /**
+   * Monthly bonus pack: an extra pack each month, free for EVERYONE (free and
+   * paid) once its drop date passes. Day 10 of the 12 days launches the first.
+   */
+  bonus?: boolean;
+  /** Placeholder slot with no art yet (preview only until a theme is picked). */
+  placeholder?: boolean;
   /**
    * When the pack drops (omit for always-on). Either a date `YYYY-MM-DD`
    * (= 00:00 UTC that day) or a full ISO instant with zone, e.g.
@@ -347,7 +358,7 @@ export const GULF_COAST_PACK: StickerPack = {
     id,
     name: GULF_NAMES[id],
     mark: id,
-    src: `/stickers/gulf-coast/${id.slice(5)}.webp`,
+    src: `${STICKER_BASE}/stickers/gulf-coast/${id.slice(5)}.webp`,
   })),
 };
 
@@ -360,7 +371,7 @@ export const COZY_FALL_PACK: StickerPack = {
     id,
     name: id.slice(5).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/cozy-fall/${id.slice(5)}.webp`,
+    src: `${STICKER_BASE}/stickers/cozy-fall/${id.slice(5)}.webp`,
   })),
 };
 
@@ -376,7 +387,7 @@ export const HALLOWEEN_PACK: StickerPack = {
     id,
     name: HW_NAMES[id] ?? id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/halloween/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/halloween/${id.slice(3)}.webp`,
   })),
 };
 
@@ -390,7 +401,7 @@ export const BIRDS_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/birds/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/birds/${id.slice(3)}.webp`,
   })),
 };
 
@@ -407,7 +418,7 @@ export const LATE_AUTUMN_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/late-autumn/${id.slice(3)}.webp?v=${LATE_AUTUMN_ASSET_REV}`,
+    src: `${STICKER_BASE}/stickers/late-autumn/${id.slice(3)}.webp?v=${LATE_AUTUMN_ASSET_REV}`,
   })),
 };
 
@@ -421,7 +432,7 @@ export const THANKSGIVING_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/thanksgiving/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/thanksgiving/${id.slice(3)}.webp`,
   })),
 };
 
@@ -435,7 +446,7 @@ export const THANKSGIVING_2_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/thanksgiving-2/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/thanksgiving-2/${id.slice(3)}.webp`,
   })),
 };
 
@@ -449,7 +460,7 @@ export const FIRST_FROST_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/first-frost/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/first-frost/${id.slice(3)}.webp`,
   })),
 };
 
@@ -463,7 +474,7 @@ export const FIRESIDE_NEST_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/fireside-nest/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/fireside-nest/${id.slice(3)}.webp`,
   })),
 };
 
@@ -477,7 +488,7 @@ export const SNOW_DAY_PACK: StickerPack = {
     id,
     name: id.slice(3).replace(/-/g, " "),
     mark: id,
-    src: `/stickers/snow-day/${id.slice(3)}.webp`,
+    src: `${STICKER_BASE}/stickers/snow-day/${id.slice(3)}.webp`,
   })),
 };
 
@@ -503,6 +514,39 @@ export function releasedStickerPacks(now: number = Date.now()): StickerPack[] {
 }
 
 /** Newest drop last; tray shows them as tabs. */
+export const FAMOUS_ART_IDS = [
+  "fa-starry-night",
+  "fa-mona-lisa",
+  "fa-great-wave",
+  "fa-the-scream",
+  "fa-pearl-earring",
+  "fa-sunflowers",
+  "fa-water-lilies",
+  "fa-birth-of-venus",
+  "fa-the-kiss",
+  "fa-grande-jatte",
+  "fa-whistlers-mother",
+  "fa-creation-hands",
+] as const;
+export type FamousArtStickerId = (typeof FAMOUS_ART_IDS)[number];
+
+/**
+ * Bonus pack of the month, free for everyone. December 2026: famous art.
+ */
+export const BONUS_DEC_2026_PACK: StickerPack = {
+  id: "bonus-2026-12",
+  name: "famous art",
+  free: true,
+  bonus: true,
+  dropDate: "2026-12-30T06:00:00Z",
+  stickers: FAMOUS_ART_IDS.map((id) => ({
+    id,
+    name: id.slice(3).replace(/-/g, " "),
+    mark: id,
+    src: `${STICKER_BASE}/stickers/famous-art/${id.slice(3)}.webp`,
+  })),
+};
+
 export const STICKER_PACKS: readonly StickerPack[] = [
   FREE_STARTER_PACK,
   GULF_COAST_PACK,
@@ -515,6 +559,7 @@ export const STICKER_PACKS: readonly StickerPack[] = [
   FIRST_FROST_PACK,
   FIRESIDE_NEST_PACK,
   SNOW_DAY_PACK,
+  BONUS_DEC_2026_PACK,
 ];
 
 const STICKER_INDEX = new Map<string, { sticker: StickerMark; pack: StickerPack }>(

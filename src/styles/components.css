@@ -4186,3 +4186,6 @@
     }
   }
 }
+.sticker-tray-bonus { font-size: 0.7rem; font-weight: 700; color: var(--color-sage); }
+.sticker-tray-placeholder { display: grid; gap: 0.2rem; text-align: center; border: 2px dashed var(--color-sage); border-radius: 14px; padding: 0.9rem 0.7rem; margin: 0.4rem 0; }
+.sticker-tray-placeholder span { color: var(--color-muted); font-size: 0.85rem; }

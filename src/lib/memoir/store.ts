@@ -1,4 +1,3 @@
-import { isFreePackPick } from "./free-pack";
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import type { BackupSettings } from "./backup";
@@ -472,7 +471,7 @@ export const useMemoir = create<MemoirState>()(
       },
       placeSticker: (stickerId, at) => {
         const pack = packForSticker(stickerId);
-        if (!pack || !isPackReleased(pack) || (!pack.free && !get().unlocked && !isFreePackPick(pack.id))) return;
+        if (!pack || !isPackReleased(pack, previewNowMs()) || (!pack.free && !get().unlocked)) return;
         const seed = Date.now() ^ (get().pageStickers.length * 9973);
         const spot =
           at && at !== "scatter" && typeof at.x === "number" && typeof at.y === "number"

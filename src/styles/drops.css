@@ -246,3 +246,36 @@ html[data-winter="1"] .wm-story::before { filter: hue-rotate(160deg) saturate(0.
 .memory-pref-row b { display: block; font-weight: 600; }
 .memory-pref-row small { display: block; color: var(--color-muted); font-size: 0.85rem; }
 .memory-pref-row input { width: 44px; height: 26px; accent-color: var(--color-sage); flex: none; }
+/* day 10 bonus pack of the month */
+.bonus-slot { border: 2px dashed var(--color-sage); border-radius: 14px; padding: 0.7rem 0.8rem; margin: 0.3rem 0 0.5rem; }
+.bonus-card { border-style: dashed; }
+
+/* suggest a sticker (bonus pack) */
+.suggest-box{margin-top:14px;padding:12px;border:1.5px dashed #c9a46a;border-radius:14px;background:#fffaf0;display:grid;gap:8px}
+.suggest-box textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid #d8c6a6;border-radius:10px;background:#fff;resize:none}
+.suggest-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.suggest-count{font-size:12px;opacity:.7}
+.suggest-thanks{margin:0;line-height:1.4}
+.suggest-box .drop-btn{justify-self:start}
+.suggest-free{margin:14px 0 0;font-size:13px;opacity:.75;text-align:center}
+
+/* daily 12 days of gifts pop up */
+.dpop-overlay { z-index: 51; align-items: end; padding: 0; }
+@media (min-width: 640px) { .dpop-overlay { align-items: center; padding: 1.25rem; } }
+.dpop-dialog { width: 100%; max-width: 34rem; max-height: 92vh; max-height: 92dvh; border-radius: 1.05rem 1.05rem 0 0; padding-bottom: calc(1.15rem + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .dpop-dialog { border-radius: 1.05rem; } }
+.dpop-title { padding-right: 1.8rem; overflow-wrap: anywhere; }
+.dpop-tag { margin: -0.4rem 0 0.2rem; font-size: 0.85rem; color: var(--color-sage); font-family: var(--font-display); }
+.dpop-open { width: 100%; margin-right: 0; }
+.dpop-gift { margin-top: 0.9rem; padding: 0.7rem 0.85rem; border-radius: 0.9rem; border: 2px solid #b4553f; background: color-mix(in srgb, #b4553f 8%, var(--color-card)); }
+.dpop-gift-code { margin: 0; font-family: var(--font-title); font-size: 1rem; color: var(--color-ink); overflow-wrap: anywhere; }
+.dpop-gift-left { margin: 0.15rem 0 0.2rem; font-size: 0.9rem; color: var(--color-muted); }
+.dpop-gift-done { color: var(--color-ink); font-family: var(--font-display); margin-bottom: 0; line-height: 1.4; }
+.dpop-missed { margin-top: 1rem; }
+.dpop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.dpop-item { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; width: 100%; text-align: left; border: 1.5px solid color-mix(in srgb, var(--color-line) 45%, transparent); border-radius: 0.8rem; background: var(--color-card); color: var(--color-ink); padding: 0.5rem 0.7rem; cursor: pointer; font-family: var(--font-display); }
+.dpop-item-t { min-width: 0; }
+.dpop-item-t small { display: block; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-sage); }
+.dpop-item-t b { display: block; font-family: var(--font-title); font-weight: 600; font-size: 0.98rem; line-height: 1.2; overflow-wrap: anywhere; }
+.dpop-item-tag { flex: none; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
+.dpop-all { margin-top: 0.9rem; }
