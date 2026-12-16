@@ -10,10 +10,11 @@ import { useMemoir } from "@/lib/memoir/store";
 import { categoryForEntry } from "@/lib/memoir/categories";
 import { isEntryKind, type EntryKind } from "@/lib/memoir/types";
 
-function validateSearch(search: Record<string, unknown>): { kind?: EntryKind; date?: string } {
+function validateSearch(search: Record<string, unknown>): { kind?: EntryKind; date?: string; title?: string } {
   const kind = isEntryKind(search.kind) ? search.kind : undefined;
   const date = typeof search.date === "string" && hasDayDate(search.date) ? search.date : undefined;
-  return { kind, date };
+  const title = typeof search.title === "string" && search.title.trim() ? search.title.trim().slice(0, 80) : undefined;
+  return { kind, date, title };
 }
 
 export const Route = createFileRoute("/keep")({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/keep")({
 });
 
 function KeepPage() {
-  const { kind, date } = Route.useSearch();
+  const { kind, date, title } = Route.useSearch();
   const navigate = useNavigate();
   const addEntry = useMemoir((s) => s.addEntry);
   const storageFull = useMemoir((s) => s.storageFull);
@@ -63,8 +64,8 @@ function KeepPage() {
         <div className="mt-4">
           <AlbumCover heading={look.addHeading} sub="Build your memoir here.">
             <KeepForm
-              key={`${kind ?? "note"}-${date ?? ""}`}
-              initial={{ kind: kind ?? "note", happenedOn: date }}
+              key={`${kind ?? "note"}-${date ?? ""}-${title ?? ""}`}
+              initial={{ kind: kind ?? "note", happenedOn: date, ...(title ? { title } : {}) }}
               onKeep={(draft) => {
                 const entry = addEntry(draft);
                 afterKeep(entry.id, entry.kind, entry.title);
@@ -88,8 +89,8 @@ function KeepPage() {
       <div className="scrap-card tear-3 relative mt-6 px-4 py-6 sm:px-6">
         <span className="pin" aria-hidden="true" />
         <KeepForm
-          key={`${kind ?? "note"}-${date ?? ""}`}
-          initial={{ kind: kind ?? "note", happenedOn: date }}
+          key={`${kind ?? "note"}-${date ?? ""}-${title ?? ""}`}
+          initial={{ kind: kind ?? "note", happenedOn: date, ...(title ? { title } : {}) }}
           onKeep={(draft) => {
             const entry = addEntry(draft);
             afterKeep(entry.id, entry.kind, entry.title);

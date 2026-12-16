@@ -6,6 +6,7 @@ import { FilteredPhoto } from "@/components/filtered-photo";
 import { KeepForm } from "@/components/keep-form";
 import { PhotoFilterPicker } from "@/components/photo-filter-picker";
 import { ShareScrapButton } from "@/components/share-scrap-button";
+import { PinScrapButton } from "@/components/drops-sheet";
 import { StatusMover } from "@/components/status-mover";
 import { KindMark } from "@/components/kind-mark";
 import { TodoChecklist } from "@/components/todo-list";
@@ -172,6 +173,7 @@ function KeptPage() {
         {!peeking ? (
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <ShareScrapButton entry={entry} unlocked={unlocked} />
+            <PinScrapButton id={entry.id} />
             <Button type="button" variant="tape" onClick={() => setChanging(true)}>
               Change
             </Button>

@@ -16,6 +16,7 @@ import { startCloudBackup } from "@/lib/memoir/cloud-backup";
 import { BackupNudge } from "@/components/backup-nudge";
 import { HintLayer } from "@/components/hint-layer";
 import { WhatsNewCard } from "@/components/whats-new-card";
+import { DropsCard, DropsSheet, PinnedCard, WinterSync } from "@/components/drops-sheet";
 import { TourOverlay } from "@/components/tour-overlay";
 import { LookPicker } from "@/components/look-picker";
 import { UnlockSheet } from "@/components/unlock-sheet";
@@ -224,6 +225,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="flex-1 pt-7">
         {pathname === "/" && !peeking ? (
           <>
+            <DropsCard />
+            <PinnedCard />
             <OnThisDayCard />
             <ComingMondayPeek />
             <MonthlyRecapCard />
@@ -250,6 +253,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
+      <WinterSync />
+      {!peeking ? <DropsSheet /> : null}
       {!peeking ? <WhatsNewCard /> : null}
       {!peeking ? <TourOverlay /> : null}
       {!peeking ? <UnlockSheet /> : null}
