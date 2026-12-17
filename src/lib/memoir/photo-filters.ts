@@ -290,6 +290,30 @@ export const PHOTO_FILTERS: readonly PhotoFilter[] = [
     css: "brightness(1.16) contrast(0.76) saturate(0.36)",
     overlay: { color: "#d5dde4", opacity: 0.3, blend: "soft-light" },
   },
+
+  // christmas — Mon Dec 21, 2026 8:00 AM CST
+  {
+    id: "xm-holly-berry",
+    name: "holly berry",
+    packId: "christmas",
+    css: "saturate(1.3) contrast(1.1) brightness(1.05) hue-rotate(-6deg)",
+    overlay: { color: "#b8323a", opacity: 0.16, blend: "soft-light" },
+  },
+  {
+    id: "xm-gingerbread-warm",
+    name: "gingerbread warm",
+    packId: "christmas",
+    css: "sepia(0.38) saturate(1.25) brightness(1.08) contrast(1.05)",
+    overlay: { color: "#c98a4b", opacity: 0.24, blend: "soft-light" },
+  },
+  {
+    id: "xm-candlelit-evergreen",
+    name: "candlelit evergreen",
+    packId: "christmas",
+    css: "sepia(0.25) saturate(1.15) brightness(0.86) contrast(1.18)",
+    overlay: { color: "#1f4d33", opacity: 0.22, blend: "multiply" },
+    vignette: 0.4,
+  },
 ];
 
 const FILTER_BY_ID = new Map(PHOTO_FILTERS.map((f) => [f.id, f]));

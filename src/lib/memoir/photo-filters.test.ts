@@ -13,10 +13,11 @@ import {
   releasedPhotoFilters,
   usablePhotoFilters,
 } from "./photo-filters.ts";
-import { FIRESIDE_NEST_PACK, SNOW_DAY_PACK } from "./stickers.ts";
+import { CHRISTMAS_PACK, FIRESIDE_NEST_PACK, SNOW_DAY_PACK } from "./stickers.ts";
 
 const FIRESIDE_DROP = Date.parse("2026-12-07T14:00:00Z");
 const SNOW_DROP = Date.parse("2026-12-14T14:00:00Z");
+const CHRISTMAS_DROP = Date.parse("2026-12-21T14:00:00Z");
 const FIRST_FROST_DROP = Date.parse("2026-11-30T14:00:00Z");
 const DEC_4 = Date.parse("2026-12-04T20:00:00Z"); // Fri Dec 4, 2026 2 PM CST
 
@@ -34,6 +35,7 @@ describe("photo filter gating", () => {
       "first-frost",
       "fireside-nest",
       "snow-day",
+      "christmas",
     ];
     for (const id of needed) {
       const filters = photoFiltersForPack(id);
@@ -52,6 +54,10 @@ describe("photo filter gating", () => {
     assert.deepEqual(
       photoFiltersForPack("snow-day").map((f) => f.name),
       ["frosty blue", "bright snow", "pale winter"],
+    );
+    assert.deepEqual(
+      photoFiltersForPack("christmas").map((f) => f.name),
+      ["holly berry", "gingerbread warm", "candlelit evergreen"],
     );
   });
 
@@ -89,6 +95,28 @@ describe("photo filter gating", () => {
       assert.equal(isPhotoFilterUsable(f, SNOW_DROP, true), true);
     }
     assert.equal(SNOW_DAY_PACK.dropDate, "2026-12-14T14:00:00Z");
+  });
+
+  it("hides christmas filters before Mon Dec 21 2026 8:00 AM CST", () => {
+    for (const f of photoFiltersForPack("christmas")) {
+      assert.equal(isPhotoFilterReleased(f, SNOW_DROP), false);
+      assert.equal(isPhotoFilterReleased(f, CHRISTMAS_DROP - 1), false);
+      assert.equal(isPhotoFilterUsable(f, CHRISTMAS_DROP - 1, true), false);
+    }
+    assert.ok(!releasedFilterPacks(SNOW_DROP).some((p) => p.id === "christmas"));
+  });
+
+  it("releases christmas filters at the same instant as the sticker pack, still paid", () => {
+    assert.equal(CHRISTMAS_PACK.free, false);
+    assert.equal(CHRISTMAS_PACK.dropDate, "2026-12-21T14:00:00Z");
+    for (const f of photoFiltersForPack("christmas")) {
+      assert.equal(isPhotoFilterReleased(f, CHRISTMAS_DROP), true);
+      assert.equal(isPhotoFilterUsable(f, CHRISTMAS_DROP, false), false);
+      assert.equal(isPhotoFilterUsable(f, CHRISTMAS_DROP, true), true);
+    }
+    assert.ok(releasedFilterPacks(CHRISTMAS_DROP).some((p) => p.id === "christmas"));
+    assert.equal(photoFilterById("xm-candlelit-evergreen")?.vignette, 0.4);
+    assert.equal(photoFilterById("xm-holly-berry")?.packId, "christmas");
   });
 
   it("matches first frost and older paid packs to their existing drop dates", () => {
@@ -132,7 +160,7 @@ describe("photo filter gating", () => {
     const ids = PHOTO_FILTERS.map((f) => f.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const f of PHOTO_FILTERS) {
-      assert.equal(canUsePackContent(f.packId, SNOW_DROP, true), true);
+      assert.equal(canUsePackContent(f.packId, CHRISTMAS_DROP, true), true);
     }
   });
 });
