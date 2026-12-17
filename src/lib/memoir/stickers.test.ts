@@ -6,6 +6,7 @@ import {
   FIRST_FROST_PACK,
   HALLOWEEN_PACK,
   LATE_AUTUMN_PACK,
+  CHRISTMAS_PACK,
   SNOW_DAY_PACK,
   STICKER_PACKS,
   THANKSGIVING_2_PACK,
@@ -223,8 +224,8 @@ describe("sticker pack drops", () => {
     assert.ok(!releasedStickerPacks(SNOW_DAY_DROP - 60_000).some((p) => p.id === "snow-day"));
     const after = releasedStickerPacks(SNOW_DAY_DROP).map((p) => p.id);
     assert.deepEqual(after.slice(-10), ["gulf-coast", "cozy-fall", "halloween", "birds", "late-autumn", "thanksgiving", "thanksgiving-2", "first-frost", "fireside-nest", "snow-day"]);
-    // Only the monthly bonus pack (famous art, Dec 30) is still to come at snow day's drop.
-    assert.deepEqual(STICKER_PACKS.filter((p) => !after.includes(p.id)).map((p) => p.id), ["bonus-2026-12"]);
+    // The christmas pack (Dec 21) and the monthly bonus pack (famous art, Dec 30) are still to come at snow day's drop.
+    assert.deepEqual(STICKER_PACKS.filter((p) => !after.includes(p.id)).map((p) => p.id), ["christmas", "bonus-2026-12"]);
   });
 
   it("famous art bonus pack: 12 free stickers for everyone from dec 30", () => {
@@ -247,6 +248,34 @@ describe("sticker pack drops", () => {
     assert.equal(new Set(SNOW_DAY_PACK.stickers.map((s) => s.id)).size, 20);
     for (const s of SNOW_DAY_PACK.stickers) {
       assert.match(s.src ?? "", /^\/stickers\/snow-day\/[a-z-]+\.webp$/);
+      assert.equal(s.name, s.id.slice(3).replace(/-/g, " "));
+    }
+  });
+
+  const CHRISTMAS_DROP = Date.parse("2026-12-21T14:00:00Z");
+
+  it("christmas drops Mon Dec 21 2026 8:00 AM Chicago (CST, 14:00 UTC)", () => {
+    assert.equal(packDropTime(CHRISTMAS_PACK), CHRISTMAS_DROP);
+    assert.equal(packDropTime(CHRISTMAS_PACK), Date.parse("2026-12-21T08:00:00-06:00"));
+    assert.equal(isPackReleased(CHRISTMAS_PACK, CHRISTMAS_DROP - 1), false);
+    assert.equal(isPackReleased(CHRISTMAS_PACK, CHRISTMAS_DROP), true);
+  });
+
+  it("tray hides christmas before its drop and lists it after snow day", () => {
+    assert.ok(!releasedStickerPacks(CHRISTMAS_DROP - 60_000).some((p) => p.id === "christmas"));
+    const after = releasedStickerPacks(CHRISTMAS_DROP).map((p) => p.id);
+    assert.deepEqual(after.slice(-11), ["gulf-coast", "cozy-fall", "halloween", "birds", "late-autumn", "thanksgiving", "thanksgiving-2", "first-frost", "fireside-nest", "snow-day", "christmas"]);
+    // Only the monthly bonus pack (famous art, Dec 30) is still to come at christmas's drop.
+    assert.deepEqual(STICKER_PACKS.filter((p) => !after.includes(p.id)).map((p) => p.id), ["bonus-2026-12"]);
+  });
+
+  it("christmas has 20 paid wordless stickers with assets", () => {
+    assert.equal(CHRISTMAS_PACK.name, "christmas");
+    assert.equal(CHRISTMAS_PACK.free, false);
+    assert.equal(CHRISTMAS_PACK.stickers.length, 20);
+    assert.equal(new Set(CHRISTMAS_PACK.stickers.map((s) => s.id)).size, 20);
+    for (const s of CHRISTMAS_PACK.stickers) {
+      assert.match(s.src ?? "", /^\/stickers\/christmas\/[a-z-]+\.webp$/);
       assert.equal(s.name, s.id.slice(3).replace(/-/g, " "));
     }
   });

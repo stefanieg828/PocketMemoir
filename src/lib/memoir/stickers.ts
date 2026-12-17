@@ -32,6 +32,7 @@ export type StickerMarkId =
   | FirstFrostStickerId
   | FiresideNestStickerId
   | SnowDayStickerId
+  | ChristmasStickerId
   | FamousArtStickerId
   | PhotoStickerId;
 
@@ -261,6 +262,30 @@ export const SNOW_DAY_IDS = [
   "sd-snow-fort",
 ] as const;
 export type SnowDayStickerId = (typeof SNOW_DAY_IDS)[number];
+
+export const CHRISTMAS_IDS = [
+  "xm-tree",
+  "xm-present",
+  "xm-present-stack",
+  "xm-stocking",
+  "xm-candy-cane",
+  "xm-gingerbread-man",
+  "xm-gingerbread-house",
+  "xm-santa-hat",
+  "xm-sleigh",
+  "xm-reindeer",
+  "xm-wreath",
+  "xm-lights",
+  "xm-ornament",
+  "xm-holly",
+  "xm-mistletoe",
+  "xm-cookies-milk",
+  "xm-nutcracker",
+  "xm-poinsettia",
+  "xm-jingle-bells",
+  "xm-snowman",
+] as const;
+export type ChristmasStickerId = (typeof CHRISTMAS_IDS)[number];
 
 
 /** Site base for sticker art ("" on the live site, "/pocketmemoir-preview" on the preview). */
@@ -492,6 +517,20 @@ export const SNOW_DAY_PACK: StickerPack = {
   })),
 };
 
+export const CHRISTMAS_PACK: StickerPack = {
+  id: "christmas",
+  name: "christmas",
+  free: false,
+  // Mon Dec 21 2026, 8:00 AM America/Chicago (CST, UTC-6).
+  dropDate: "2026-12-21T14:00:00Z",
+  stickers: CHRISTMAS_IDS.map((id) => ({
+    id,
+    name: id.slice(3).replace(/-/g, " "),
+    mark: id,
+    src: `${STICKER_BASE}/stickers/christmas/${id.slice(3)}.webp`,
+  })),
+};
+
 
 /** Epoch ms when a pack drops, or null if it has no (valid) drop date. */
 export function packDropTime(pack: Pick<StickerPack, "dropDate">): number | null {
@@ -559,6 +598,7 @@ export const STICKER_PACKS: readonly StickerPack[] = [
   FIRST_FROST_PACK,
   FIRESIDE_NEST_PACK,
   SNOW_DAY_PACK,
+  CHRISTMAS_PACK,
   BONUS_DEC_2026_PACK,
 ];
 
