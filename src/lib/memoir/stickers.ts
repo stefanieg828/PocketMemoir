@@ -33,6 +33,7 @@ export type StickerMarkId =
   | FiresideNestStickerId
   | SnowDayStickerId
   | ChristmasStickerId
+  | NewYearStickerId
   | FamousArtStickerId
   | PhotoStickerId;
 
@@ -287,6 +288,30 @@ export const CHRISTMAS_IDS = [
 ] as const;
 export type ChristmasStickerId = (typeof CHRISTMAS_IDS)[number];
 
+export const NEW_YEAR_IDS = [
+  "ny-disco-ball",
+  "ny-champagne-bottle",
+  "ny-champagne-flutes",
+  "ny-party-hat",
+  "ny-party-blower",
+  "ny-alarm-clock",
+  "ny-firework",
+  "ny-party-popper",
+  "ny-sparkler",
+  "ny-star-sunglasses",
+  "ny-star-balloons",
+  "ny-bow-tie",
+  "ny-masquerade-mask",
+  "ny-sparkler-cupcake",
+  "ny-crescent-moon",
+  "ny-pocket-watch",
+  "ny-party-shoes",
+  "ny-party-lights",
+  "ny-trophy",
+  "ny-journal",
+] as const;
+export type NewYearStickerId = (typeof NEW_YEAR_IDS)[number];
+
 
 /** Site base for sticker art ("" on the live site, "/pocketmemoir-preview" on the preview). */
 const STICKER_BASE = (import.meta.env?.BASE_URL || "/").replace(/\/$/, "");
@@ -531,6 +556,20 @@ export const CHRISTMAS_PACK: StickerPack = {
   })),
 };
 
+export const NEW_YEAR_PACK: StickerPack = {
+  id: "new-year",
+  name: "new year",
+  free: false,
+  // Mon Dec 28 2026, 8:00 AM America/Chicago (CST, UTC-6).
+  dropDate: "2026-12-28T14:00:00Z",
+  stickers: NEW_YEAR_IDS.map((id) => ({
+    id,
+    name: id.slice(3).replace(/-/g, " "),
+    mark: id,
+    src: `${STICKER_BASE}/stickers/new-year/${id.slice(3)}.webp`,
+  })),
+};
+
 
 /** Epoch ms when a pack drops, or null if it has no (valid) drop date. */
 export function packDropTime(pack: Pick<StickerPack, "dropDate">): number | null {
@@ -599,6 +638,7 @@ export const STICKER_PACKS: readonly StickerPack[] = [
   FIRESIDE_NEST_PACK,
   SNOW_DAY_PACK,
   CHRISTMAS_PACK,
+  NEW_YEAR_PACK,
   BONUS_DEC_2026_PACK,
 ];
 

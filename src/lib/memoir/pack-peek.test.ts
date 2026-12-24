@@ -15,6 +15,8 @@ import {
   releasedStickerPacks,
   CHRISTMAS_IDS,
   CHRISTMAS_PACK,
+  NEW_YEAR_IDS,
+  NEW_YEAR_PACK,
   SNOW_DAY_IDS,
   SNOW_DAY_PACK,
 } from "./stickers.ts";
@@ -22,6 +24,7 @@ import {
 const FIRESIDE_DROP = Date.parse("2026-12-07T14:00:00Z");
 const SNOW_DROP = Date.parse("2026-12-14T14:00:00Z");
 const CHRISTMAS_DROP = Date.parse("2026-12-21T14:00:00Z");
+const NEW_YEAR_DROP = Date.parse("2026-12-28T14:00:00Z");
 const DEC_4 = Date.parse("2026-12-04T20:35:00Z"); // Fri 2:35 PM CST
 
 describe("coming Monday pack peek", () => {
@@ -80,9 +83,23 @@ describe("coming Monday pack peek", () => {
     }
   });
 
+  it("switches the peek to new year once christmas drops, still unusable until Dec 28", () => {
+    const peek = packPeek(CHRISTMAS_DROP);
+    assert.equal(peek?.pack.id, "new-year");
+    assert.equal(peek?.heading, "coming Monday · new year");
+    assert.equal(isPackReleased(NEW_YEAR_PACK, CHRISTMAS_DROP), false);
+    assert.ok(isPackReleased(CHRISTMAS_PACK, CHRISTMAS_DROP));
+    assert.equal(peek?.stickers.length, 3);
+    for (const s of peekStickers(NEW_YEAR_PACK)) {
+      assert.ok(NEW_YEAR_IDS.includes(s.id as (typeof NEW_YEAR_IDS)[number]));
+      assert.equal(canUsePeekedSticker(s.id, CHRISTMAS_DROP, true), false);
+      assert.equal(canUsePeekedSticker(s.id, NEW_YEAR_DROP, true), true);
+    }
+  });
+
   it("hides the peek after the last scheduled pack drops", () => {
-    assert.equal(upcomingStickerPack(CHRISTMAS_DROP), undefined);
-    assert.equal(packPeek(CHRISTMAS_DROP), undefined);
+    assert.equal(upcomingStickerPack(NEW_YEAR_DROP), undefined);
+    assert.equal(packPeek(NEW_YEAR_DROP), undefined);
   });
 
   it("names a later drop by date when it is more than a week away", () => {
